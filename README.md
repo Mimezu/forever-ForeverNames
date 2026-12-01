@@ -5,6 +5,17 @@ players in the open world. Every feature added since 1.7.0 has its own toggle.
 Since 1.18.0 a fresh install starts with the author's own setup (below);
 turn features off to get back to the plain 1.6.1 look.
 
+## 1.25.0 Your target
+
+- Crossed swords right of your target's health bar while you auto-attack
+  it: gold when it hits, red when the game says you face the wrong way or
+  are too far, grey when your swing stopped mid-fight. Option **Swords
+  while you swing** (NPCs > Which NPCs, card "Your target"; on).
+- Your target stands out more, same Blizzard look: its selection border is
+  drawn twice as bright and its plate is 15% bigger
+  (`nameplateSelectedScale` 1.15). Option **Brighter, bigger target** (on);
+  off returns the size to Blizzard's default.
+
 ## 1.23.0 Vendor coins
 
 - A small gold coin beside a merchant whose shop holds items worth
