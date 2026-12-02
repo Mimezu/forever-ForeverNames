@@ -1,7 +1,7 @@
 local _, A = ...
 -- Your target's enemy plate, on Blizzard's own plates (we only add to them):
---  * Swing mark: crossed swords in a small framed tile right of the health
---    bar (after the level badge when there is one) while you auto-attack
+--  * Swing mark: outlined crossed swords right of the health bar (after
+--    the level badge when there is one) while you auto-attack
 --    it (warm gold), ember red when the game says the swing fails (facing,
 --    range), grey when it stopped mid-fight (target died, switched). Gamepad players often
 --    cannot tell whether melee is running.
@@ -17,8 +17,8 @@ local GLYPH = "Interface\\AddOns\\ForeverNames\\Media\\Glyphs\\swords"
 local BORDER_ATLAS = "UI-HUD-Nameplates-Selected"
 local BOOST_SCALE = "1.15"
 local FAIL_TIME = 2 -- seconds a failed swing keeps the mark red
-local TILE = 18 -- swords tile size when no level badge sets it
-local RIM = {0.42, 0.42, 0.42}
+local SIZE = 16
+local OUTLINE = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {-1, 1}, {1, -1}, {1, 1}}
 local GOLD, EMBER, GREY = {1.00, 0.82, 0.35}, {1.00, 0.34, 0.12}, {0.62, 0.62, 0.62}
 
 local function Public(value) return not issecretvalue or not issecretvalue(value) end
@@ -44,18 +44,21 @@ local function Mark(plate)
     mark = CreateFrame("Frame", nil, plate)
     mark:EnableMouse(false)
     mark:SetAllPoints(plate)
-    -- A small dark tile with a 1 px rim, like the level badge beside it.
-    mark.rim = mark:CreateTexture(nil, "OVERLAY", nil, -2)
-    mark.rim:SetColorTexture(RIM[1], RIM[2], RIM[3], 1)
-    mark.fill = mark:CreateTexture(nil, "OVERLAY", nil, -1)
-    mark.fill:SetColorTexture(0.03, 0.03, 0.03, 0.85)
-    mark.fill:SetPoint("TOPLEFT", mark.rim, "TOPLEFT", 1, -1)
-    mark.fill:SetPoint("BOTTOMRIGHT", mark.rim, "BOTTOMRIGHT", -1, 1)
     mark.swords = mark:CreateTexture(nil, "OVERLAY", nil, 1)
     mark.swords:SetTexture(GLYPH)
-    mark.swords:SetPoint("TOPLEFT", mark.rim, "TOPLEFT", 2, -2)
-    mark.swords:SetPoint("BOTTOMRIGHT", mark.rim, "BOTTOMRIGHT", -2, 2)
-    mark.rim:Hide(); mark.fill:Hide(); mark.swords:Hide()
+    mark.swords:SetSize(SIZE, SIZE)
+    mark.swords:Hide()
+    -- 1 px dark outline: the glyph again in black, nudged 1 px each way, behind.
+    mark.outline = {}
+    for i, offset in ipairs(OUTLINE) do
+        local copy = mark:CreateTexture(nil, "OVERLAY", nil, 0)
+        copy:SetTexture(GLYPH)
+        copy:SetVertexColor(0, 0, 0)
+        copy:SetSize(SIZE, SIZE)
+        copy:SetPoint("CENTER", mark.swords, "CENTER", offset[1], offset[2])
+        copy:Hide()
+        mark.outline[i] = copy
+    end
     mark.border = mark:CreateTexture(nil, "OVERLAY")
     if not Call(mark.border.SetAtlas, mark.border, BORDER_ATLAS) then mark.border.noAtlas = true end
     mark.border:SetBlendMode("ADD")
@@ -64,8 +67,12 @@ local function Mark(plate)
     return mark
 end
 
-local function ShowSwords(mark, shown)
-    mark.rim:SetShown(shown); mark.fill:SetShown(shown); mark.swords:SetShown(shown)
+local function ShowSwords(mark, shown, alpha)
+    mark.swords:SetShown(shown)
+    for _, copy in ipairs(mark.outline) do
+        copy:SetShown(shown)
+        if alpha then copy:SetAlpha(alpha) end
+    end
 end
 
 local function Clear(plate)
@@ -82,14 +89,21 @@ local function InCombat()
     return ok and Public(yes) and yes == true
 end
 
--- The level badge is shown, visible and anchored to the bar's right side.
+local function Number(ok, value)
+    if ok and Public(value) and type(value) == "number" then return value end
+end
+
+-- Blizzard's level badge, when shown and right of the bar (Forever puts it
+-- there; other clients put it on the left).
 local function BadgeRightOf(badge, bars)
     local okShown, shown = Call(badge.IsShown, badge)
     if not okShown or shown ~= true then return false end
-    local okAlpha, alpha = Call(badge.GetAlpha, badge)
-    if okAlpha and Public(alpha) and type(alpha) == "number" and alpha <= 0 then return false end
-    local okPoint, _, relativeTo, relativePoint = Call(badge.GetPoint, badge)
-    return okPoint and relativeTo == bars and relativePoint == "RIGHT"
+    local alpha = Number(Call(badge.GetAlpha, badge))
+    if alpha and alpha <= 0 then return false end
+    local left = Number(Call(badge.GetLeft, badge))
+    local barLeft = Number(Call(bars.GetLeft, bars))
+    if left and barLeft then return left > barLeft end
+    return true
 end
 
 local function TargetPlate()
@@ -116,23 +130,15 @@ function A.UpdateTargetMarks()
         if swinging and Failing() then color = EMBER
         elseif not swinging then color, alpha = GREY, 0.6 end
         -- After Blizzard's level badge when it sits right of the bar.
-        local after, size = bars, TILE
+        local after = bars
         local badge = frame and frame.PlayerLevelDiffFrame
-        if badge and bars and BadgeRightOf(badge, bars) then
-            after = badge
-            local okHeight, height = Call(badge.GetHeight, badge)
-            if okHeight and Public(height) and type(height) == "number" and height >= 12 and height <= 32 then
-                size = math.floor(height + 0.5)
-            end
-        end
-        mark.rim:ClearAllPoints()
-        mark.rim:SetSize(size, size)
-        if after then mark.rim:SetPoint("LEFT", after, "RIGHT", 3, 0)
-        else mark.rim:SetPoint("CENTER", mark, "CENTER", 0, 0) end
+        if badge and bars and BadgeRightOf(badge, bars) then after = badge end
+        mark.swords:ClearAllPoints()
+        if after then mark.swords:SetPoint("LEFT", after, "RIGHT", 4, 0)
+        else mark.swords:SetPoint("CENTER", mark, "CENTER", 0, 0) end
         mark.swords:SetVertexColor(color[1], color[2], color[3])
         mark.swords:SetAlpha(alpha)
-        mark.fill:SetAlpha(alpha); mark.rim:SetAlpha(alpha)
-        ShowSwords(mark, true)
+        ShowSwords(mark, true, alpha)
     else
         ShowSwords(mark, false)
     end
@@ -217,7 +223,13 @@ events:SetScript("OnEvent", function(_, event, a1, a2)
         local ok, plate = Call(C_NamePlate.GetNamePlateForUnit, a1)
         if ok and plate and plate == shownOn then Clear(plate); shownOn = nil end
     end
-    if registered then A.UpdateTargetMarks() end
+    if registered then
+        A.UpdateTargetMarks()
+        -- Blizzard may show the level badge after us: look again next frame.
+        if (event == "PLAYER_TARGET_CHANGED" or event == "NAME_PLATE_UNIT_ADDED") and C_Timer and C_Timer.After then
+            C_Timer.After(0, A.UpdateTargetMarks)
+        end
+    end
 end)
 local login = CreateFrame("Frame")
 login:RegisterEvent("PLAYER_LOGIN")
