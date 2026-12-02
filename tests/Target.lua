@@ -69,7 +69,8 @@ for k, v in pairs(A.defaults) do A.db[k] = v end
 local events, login = frames[1], frames[2]
 local function fire(e, ...) events.scripts.OnEvent(events, e, ...) end
 
-equal(A.db.swingMark, true, 'swing mark on by default')
+equal(A.db.swingMark, false, 'swing mark off by default')
+A.db.swingMark = true
 equal(A.db.targetBoost, true, 'target boost on by default')
 login.scripts.OnEvent(login, 'PLAYER_LOGIN')
 check(events.events.PLAYER_ENTER_COMBAT and events.events.UI_ERROR_MESSAGE, 'listens to auto-attack and errors')

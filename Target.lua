@@ -10,7 +10,7 @@ local _, A = ...
 --    We lay the same border again, added on top (brighter, same shape), and
 --    raise nameplateSelectedScale a little. No new style.
 -- Event-driven, no OnUpdate.
-A.defaults.swingMark = true
+A.defaults.swingMark = false
 A.defaults.targetBoost = true
 
 local GLYPH = "Interface\\AddOns\\ForeverNames\\Media\\Glyphs\\swords"
