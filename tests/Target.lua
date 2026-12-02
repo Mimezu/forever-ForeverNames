@@ -16,6 +16,11 @@ function O:IsShown() return self.shown end
 function O:SetAlpha(a) self.alpha = a end
 function O:SetAllPoints(t) self.allPoints = t end
 function O:SetPoint(...) self.point = {...} end
+function O:GetPoint() if self.point then return unpack(self.point) end end
+function O:GetAlpha() return self.alpha end
+function O:GetHeight() return self.height or 0 end
+function O:SetShown(v) self.shown = v and true or false end
+function O:SetColorTexture() end
 function O:ClearAllPoints() self.point = nil end
 function O:SetSize() end
 function O:EnableMouse() end
@@ -36,6 +41,11 @@ local selectedBorder = Obj()
 local plate = Obj()
 plate.UnitFrame = {HealthBarsContainer = Obj()}
 plate.UnitFrame.HealthBarsContainer.healthBar = {selectedBorder = selectedBorder}
+local badge = Obj() -- Blizzard's level badge, right of the bar on Forever
+badge.height = 15
+badge:SetPoint('LEFT', plate.UnitFrame.HealthBarsContainer, 'RIGHT')
+badge:Hide()
+plate.UnitFrame.PlayerLevelDiffFrame = badge
 local hasTarget, attackable, combat, lockdown, now = true, true, false, false, 100
 C_NamePlate = {GetNamePlateForUnit = function(u) if u == 'target' and hasTarget then return plate end end}
 function UnitCanAttack() return attackable end
@@ -78,7 +88,18 @@ equal(mark.swords.shown, false, 'caster in combat: no swords')
 fire('PLAYER_ENTER_COMBAT')
 equal(mark.swords.shown, true, 'swords while swinging')
 equal(mark.swords.color[1], 1.00, 'gold red channel'); equal(mark.swords.color[2], 0.82, 'gold while swinging')
-equal(mark.swords.point[1], 'LEFT', 'right of the health bar')
+equal(mark.rim.point[1], 'LEFT', 'tile right of the health bar')
+equal(mark.rim.point[2], plate.UnitFrame.HealthBarsContainer, 'no badge: next to the bar')
+check(mark.rim.shown and mark.fill.shown, 'framed tile shown with the swords')
+
+badge:Show()
+fire('PLAYER_TARGET_CHANGED')
+equal(mark.rim.point[2], badge, 'level badge shown: after it')
+badge.alpha = 0
+fire('PLAYER_TARGET_CHANGED')
+equal(mark.rim.point[2], plate.UnitFrame.HealthBarsContainer, 'badge hidden by alpha: next to the bar')
+badge.alpha = 1
+badge:Hide()
 
 fire('UI_ERROR_MESSAGE', 51, 'You are facing the wrong way!')
 equal(mark.swords.color[2], 0.34, 'red when facing wrong')
@@ -98,6 +119,7 @@ equal(mark.swords.alpha, 0.6, 'grey is dimmer')
 combat = false
 fire('PLAYER_REGEN_ENABLED')
 equal(mark.swords.shown, false, 'out of combat, not swinging: hidden')
+check(not mark.rim.shown and not mark.fill.shown, 'tile hidden with the swords')
 
 attackable = false
 fire('PLAYER_TARGET_CHANGED')

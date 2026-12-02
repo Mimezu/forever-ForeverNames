@@ -5,6 +5,11 @@ players in the open world. Every feature added since 1.7.0 has its own toggle.
 Since 1.18.0 a fresh install starts with the author's own setup (below);
 turn features off to get back to the plain 1.6.1 look.
 
+## 1.25.1
+
+- Swords sit after the level badge instead of over it, in a small tile
+  with a 1 px rim.
+
 ## 1.25.0 Your target
 
 - Crossed swords right of your target's health bar while you auto-attack
