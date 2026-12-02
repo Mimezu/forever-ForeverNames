@@ -418,6 +418,9 @@ local function LevelCard(col, enemy, enabledFn)
         end,
         {when = on, valueWidth = 40, auto = {reset = function() A.SetOption(p .. "LevelSize", nil) end,
             isAuto = function() return type(db[p .. "LevelSize"]) ~= "number" end, tip = "Follow the guild line's size."}})
+    -- One badge style for friends and enemies (playerLevelStyle drives both).
+    card:Seg("Style", {{"Plain", "plain"}, {"Minimal", "minimal"}, {"Default", "default"}, {"Classic", "classic"}},
+        function() return db.playerLevelStyle end, function(v) A.SetOption("playerLevelStyle", v) end, {when = on})
     local scopeKey, rangeKey = p .. "LevelScope", p .. "LevelRange"
     card:Seg("Range", RANGES, function() return ScopeValue(db[scopeKey], db[rangeKey]) end,
         function(value) SetScope(scopeKey, rangeKey, value) end, {when = on})
