@@ -2,16 +2,16 @@ local _, A = ...
 -- Local label opacity always inherits the engine's distance/occlusion alpha.
 -- Engine distance controls are explicitly opt-in because they affect all plates.
 A.fadeControls = {
-    {key = "nameplateMaxDistance", label = "Maximum nameplate distance", min = 5, max = 200, step = 5, fallback = 0},
+    {key = "nameplateMaxDistance", label = "Maximum distance", min = 5, max = 200, step = 5, fallback = 0},
     {key = "nameplateMaxAlpha", label = "Near opacity", min = 0, max = 1, step = 0.05, percent = true, fallback = 1},
     {key = "nameplateMinAlpha", label = "Far opacity", min = 0, max = 1, step = 0.05, percent = true, fallback = 0.6},
     {key = "nameplateMaxAlphaDistance", label = "Start fading at", min = 0, max = 200, step = 5, fallback = 40},
-    {key = "nameplateMinAlphaDistance", label = "Finish fading this far before maximum", min = 0, max = 200, step = 5, fallback = 10},
-    {key = "nameplateOccludedAlphaMult", label = "Behind walls / terrain opacity", min = 0, max = 1, step = 0.05, percent = true, fallback = 0.4},
-    {key = "nameplateMaxScale", label = "Near nameplate size", min = 0.1, max = 2, step = 0.05, percent = true, fallback = 1},
-    {key = "nameplateMinScale", label = "Far nameplate size", min = 0.1, max = 2, step = 0.05, percent = true, fallback = 0.8},
+    {key = "nameplateMinAlphaDistance", label = "End fade before max", min = 0, max = 200, step = 5, fallback = 10},
+    {key = "nameplateOccludedAlphaMult", label = "Behind walls / terrain", min = 0, max = 1, step = 0.05, percent = true, fallback = 0.4},
+    {key = "nameplateMaxScale", label = "Near size", min = 0.1, max = 2, step = 0.05, percent = true, fallback = 1},
+    {key = "nameplateMinScale", label = "Far size", min = 0.1, max = 2, step = 0.05, percent = true, fallback = 0.8},
     {key = "nameplateMaxScaleDistance", label = "Start shrinking at", min = 0, max = 200, step = 5, fallback = 10},
-    {key = "nameplateMinScaleDistance", label = "Finish shrinking this far before maximum", min = 0, max = 200, step = 5, fallback = 10},
+    {key = "nameplateMinScaleDistance", label = "End shrink before max", min = 0, max = 200, step = 5, fallback = 10},
 }
 function A.DistanceSummary()
     local values = A.db.fadeValues

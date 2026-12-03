@@ -748,14 +748,6 @@ local function BuildNPCs(kit, view, index)
     fix:End()
 end
 
-local fadeLabels = {
-    nameplateMaxDistance = "Maximum distance", nameplateMaxAlpha = "Near opacity", nameplateMinAlpha = "Far opacity",
-    nameplateMaxAlphaDistance = "Start fading at", nameplateMinAlphaDistance = "End fade before max",
-    nameplateOccludedAlphaMult = "Behind walls / terrain", nameplateMaxScale = "Near size", nameplateMinScale = "Far size",
-    nameplateMaxScaleDistance = "Start shrinking at", nameplateMinScaleDistance = "End shrink before max",
-}
-local opacityNames = {opacity = "Overall", subtitleOpacity = "Subtitles", targetOpacity = "Targeted name",
-    otherOpacity = "Untargeted names", combatOpacity = "While in combat"}
 local StopCapture, StartCapture
 -- Keys, set from our own window (saved with the game's key bindings).
 local KEY_ACTIONS = {
@@ -851,7 +843,7 @@ local function BuildAll(kit, view, index)
         local opacityNote = "Multiplies the game's own distance fade. Only this addon's names."
         local labels = left:Card("Opacity of our names", nil, opacityNote)
         for _, setting in ipairs(A.labelOpacityControls) do
-            labels:Step(opacityNames[setting.key] or setting.label, function() return Percent(db[setting.key]) end,
+            labels:Step(setting.label, function() return Percent(db[setting.key]) end,
                 function(direction) A.StepFade(setting, false, direction) end, {labelWidth = 150, valueWidth = 50})
         end
         labels:Button("Reset opacity", function() A.ResetLabelOpacity() end)
@@ -874,7 +866,7 @@ local function BuildAll(kit, view, index)
             for _, key in ipairs(group) do
                 local setting = settings[key]
                 if setting then
-                    global:Step(fadeLabels[key] or setting.label, function()
+                    global:Step(setting.label, function()
                         if GetCVar(key) == nil then return "N/A" end
                         local value = db.fadeValues[key]
                         return setting.percent and Percent(value) or (value .. " yd")

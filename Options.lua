@@ -53,9 +53,9 @@ function A.StepFade(setting, global, direction)
     A.Refresh()
 end
 A.labelOpacityControls = {
-    {key = "opacity", label = "Overall opacity"}, {key = "subtitleOpacity", label = "Subtitle opacity"},
-    {key = "targetOpacity", label = "Targeted name opacity"}, {key = "otherOpacity", label = "Untargeted name opacity"},
-    {key = "combatOpacity", label = "Opacity while you are in combat"},
+    {key = "opacity", label = "Overall"}, {key = "subtitleOpacity", label = "Subtitles"},
+    {key = "targetOpacity", label = "Targeted name"}, {key = "otherOpacity", label = "Untargeted names"},
+    {key = "combatOpacity", label = "While in combat"},
 }
 for _, setting in ipairs(A.labelOpacityControls) do
     setting.min, setting.max, setting.step, setting.percent = 0, 1, 0.05, true
