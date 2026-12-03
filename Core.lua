@@ -340,21 +340,22 @@ function A.Refresh()
     local people = A.People and A.People()
     if people and people.RefreshPlates then people.RefreshPlates() end
 end
-local queue, head, tail, scheduled = {}, 1, 0, false
+-- The queue: two parallel arrays, no table per queued plate.
+local queueUnits, queueStates, head, tail, scheduled = {}, {}, 1, 0, false
 local function Drain()
     scheduled = false
     local count = 0
     while head <= tail and count < 2 do
-        local item = queue[head]
-        queue[head] = nil
+        local unit, queuedState = queueUnits[head], queueStates[head]
+        queueUnits[head], queueStates[head] = nil, nil
         head = head + 1
         count = count + 1
-        local state = active[item.unit]
-        if state == item.state then
+        local state = active[unit]
+        if state == queuedState then
             state.queued = false
             if db and db.enabled then
                 local started = A.perf and debugprofilestop and debugprofilestop()
-                local complete = A.Update(item.unit)
+                local complete = A.Update(unit)
                 if A.perf then
                     A.perf.updates = A.perf.updates + 1
                     local elapsed = started and (debugprofilestop() - started) or 0
@@ -365,15 +366,16 @@ local function Drain()
                     state.retries = state.retries + 1
                     local generation = state.generation
                     C_Timer.After(state.retries * 0.5, function()
-                        if active[item.unit] == state and state.generation == generation then
-                            QueueUnit(item.unit, false)
+                        if active[unit] == state and state.generation == generation then
+                            QueueUnit(unit, false)
                         end
                     end)
                 end
             end
         end
     end
-    if head > tail then queue, head, tail = {}, 1, 0
+    -- Drained entries are already cleared: start over at the front.
+    if head > tail then head, tail = 1, 0
     else scheduled = true; C_Timer.After(0, Drain) end
 end
 QueueUnit = function(unit, fresh)
@@ -386,7 +388,7 @@ QueueUnit = function(unit, fresh)
     if state.queued then return end
     state.queued = true
     tail = tail + 1
-    queue[tail] = {unit = unit, state = state}
+    queueUnits[tail], queueStates[tail] = unit, state
     if not scheduled then scheduled = true; C_Timer.After(0, Drain) end
 end
 local function TrackPlate(unit, initialized)
@@ -535,6 +537,9 @@ local function Learn(role)
     ScheduleAll()
 end
 local lastTargetUnit -- the plate that was your target at the last target change
+local function RequeuePlayerPlate(unit)
+    if unit and active[unit] and Read(UnitIsPlayer, unit) == true then QueueUnit(unit, true) end
+end
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:SetScript("OnEvent", function(_, event, arg)
@@ -653,9 +658,8 @@ events:SetScript("OnEvent", function(_, event, arg)
             or (db.enemyEnabled and (db.enemyScope == "target" or db.enemyScope == "near"))) then
             -- Only the plate you left and the one you selected can change.
             local current = TargetUnit()
-            for _, unit in ipairs({lastTargetUnit or "", current or ""}) do
-                if active[unit] and Read(UnitIsPlayer, unit) == true then QueueUnit(unit, true) end
-            end
+            RequeuePlayerPlate(lastTargetUnit)
+            RequeuePlayerPlate(current)
             lastTargetUnit = current
         end
     elseif event == "UNIT_LEVEL" then
