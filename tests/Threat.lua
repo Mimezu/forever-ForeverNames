@@ -150,6 +150,14 @@ threat.tanking, threat.status = false, secret
 Fire('UNIT_THREAT_LIST_UPDATE')
 equal(m.glow.fromBoolean, false, 'secret status: halo from the readable answer'); check(not m.breath.playing, 'secret status: no breath')
 
+-- A secret "can attack": not tracked, never compared.
+local realCanAttack = UnitCanAttack
+UnitCanAttack = function() return secret end
+Fire('NAME_PLATE_UNIT_REMOVED'); Fire('NAME_PLATE_UNIT_ADDED')
+check(not m.glow.shown and not m.line.shown, 'secret attackable: nothing drawn')
+UnitCanAttack = realCanAttack
+Fire('NAME_PLATE_UNIT_ADDED')
+
 -- Plate gone: cleared; option off: everything gone.
 threat.tanking, threat.status = false, 1; lead = 150
 Fire('UNIT_THREAT_LIST_UPDATE'); Fire('NAME_PLATE_UNIT_REMOVED')

@@ -224,7 +224,7 @@ end
 local function IsMob(unit)
     local okAttack, attack = Call(UnitCanAttack, "player", unit)
     local okPlayer, player = Call(UnitIsPlayer, unit)
-    return okAttack and attack == true and okPlayer and player == false
+    return okAttack and Public(attack) and attack == true and okPlayer and Public(player) and player == false
 end
 
 local function Track(unit)
@@ -263,7 +263,7 @@ function A.UpdateThreatEvents()
         for i = 1, 40 do
             local unit = "nameplate" .. i
             local ok, exists = Call(UnitExists, unit)
-            if ok and exists == true then Track(unit) end
+            if ok and Public(exists) and exists == true then Track(unit) end
         end
     else
         for unit in pairs(tracked) do Untrack(unit) end
