@@ -32,6 +32,12 @@ end
 
 local marks = {} -- plate -> our frame
 local tracked = {} -- unit -> plate
+-- "nameplate3" -> "nameplate3target", built once per token.
+local targetOf = setmetatable({}, {__index = function(cache, unit)
+    local token = unit .. "target"
+    cache[unit] = token
+    return token
+end})
 
 local function Wanted()
     local db = A.db
@@ -126,7 +132,7 @@ end
 
 local function Who(mark, unit)
     if not A.db.threatWho then mark.who:Hide(); return end
-    local target = unit .. "target"
+    local target = targetOf[unit]
     local ok, name = Call(UnitName, target)
     if not ok or type(name) ~= "string" or not Public(name) or name == "" then mark.who:Hide(); return end
     local r, g, b = 1, 1, 1
@@ -143,15 +149,15 @@ end
 
 -- It attacks one of you (not you): a mob you never touched is not on your
 -- threat list, yet it is loose.
+local function Yes(fn, unit)
+    local ok, yes = Call(fn, unit)
+    return ok and Public(yes) and yes and true or false
+end
 local function HitsGroup(unit)
-    local target = unit .. "target"
+    local target = targetOf[unit]
     local okMe, me = Call(UnitIsUnit, target, "player")
     if not okMe or not Public(me) or me then return false end
-    for _, fn in ipairs({UnitPlayerOrPetInParty, UnitPlayerOrPetInRaid}) do
-        local ok, yes = Call(fn, target)
-        if ok and Public(yes) and yes then return true end
-    end
-    return false
+    return Yes(UnitPlayerOrPetInParty, target) or Yes(UnitPlayerOrPetInRaid, target)
 end
 
 local function LineColor(lead, status)
