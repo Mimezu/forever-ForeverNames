@@ -2254,6 +2254,13 @@ do
  ForeverNames_ToggleLevel('up');equal(A.db.playerShowLevel,before,'hold: a second release changes nothing')
  equal(said,0,'hold is silent')
  A.db.keyHold[LEVEL]=nil
+ -- The command has no key release: it toggles even when the key holds.
+ local ENEMY='FOREVERNAMES_TOGGLE_ENEMY_NAMES'
+ local enemyBefore=A.db.hideNativeHostileNames
+ A.db.keyHold[ENEMY]=true
+ SlashCmdList.FOREVERNAMES('enemynames');equal(A.db.hideNativeHostileNames,not enemyBefore,'command with a hold key: toggles')
+ SlashCmdList.FOREVERNAMES('enemynames');equal(A.db.hideNativeHostileNames,enemyBefore,'command again: toggles back, never stuck')
+ A.db.keyHold[ENEMY]=nil
  local hidden=A.allHidden
  A.db.keyHold.FOREVERNAMES_TOGGLE_LABELS=true
  ForeverNames_ToggleLabels('down');equal(A.allHidden,not hidden or nil,'hold hide everything: hidden while held')

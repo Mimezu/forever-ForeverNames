@@ -879,7 +879,9 @@ function A.KeyPress(action, keystate)
     local toggle = KEY_TOGGLES[action]
     if not A.db or not A.SetOption or not toggle then return end
     if keystate == "up" then return A.ReleaseKey(action) end
-    if not A.KeyHolds(action) then return toggle(false) end
+    -- No key state: a command (/fnames enemynames) has no release, so it
+    -- always toggles, even for a key set to hold.
+    if keystate == nil or not A.KeyHolds(action) then return toggle(false) end
     if held[action] then return end -- key repeat
     if toggle(true) ~= false then held[action] = true end
 end
