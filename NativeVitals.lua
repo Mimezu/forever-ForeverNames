@@ -45,6 +45,10 @@ end
 local function Enabled()
     return A.db and A.db.enabled and A.db.targetOnlyVitals and not A.nativePlateTest
 end
+-- Off with nothing left to restore: plate and faction events change nothing.
+local function Idle()
+    return not Enabled() and next(paused) == nil
+end
 local function ShouldPause(unit)
     if not Enabled() or not Token(unit) or Read(UnitExists, unit) ~= true then return false end
     if Read(UnitIsUnit, unit, "player") ~= false or Read(UnitIsUnit, unit, "target") ~= false then return false end
@@ -99,6 +103,9 @@ local function Release(frame)
 end
 local Sync
 Sync = function(frame, registration)
+    -- Off and nothing paused on this frame: there is nothing to do (Blizzard
+    -- calls this for every unit frame, party and raid frames included).
+    if not paused[frame] and not Enabled() then return end
     if not Supported(frame) then return end
     local unit = frame.unit
     local state = paused[frame]
@@ -197,7 +204,7 @@ local function Install()
     hooksecurefunc("CompactUnitFrame_UpdateUnitEvents", function(frame) Sync(frame, true) end)
     if NamePlateDriverFrame and NamePlateDriverFrame.OnNamePlateAdded then
         hooksecurefunc(NamePlateDriverFrame, "OnNamePlateAdded", function(_, unit)
-            if not Token(unit) then return end
+            if Idle() or not Token(unit) then return end
             local plate = C_NamePlate.GetNamePlateForUnit(unit)
             if Usable(plate) and plate.UnitFrame then Sync(plate.UnitFrame) end
         end)
@@ -207,6 +214,7 @@ local events = CreateFrame("Frame")
 for _, event in ipairs({"PLAYER_LOGIN", "ADDON_LOADED", "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED",
     "PLAYER_REGEN_ENABLED", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_FACTION"}) do events:RegisterEvent(event) end
 events:SetScript("OnEvent", function(_, event, unit)
+    if event ~= "ADDON_LOADED" and event ~= "PLAYER_LOGIN" and Idle() then return end
     if event == "ADDON_LOADED" then
         if unit == "Blizzard_NamePlates" then Install() end
     elseif event == "PLAYER_LOGIN" then

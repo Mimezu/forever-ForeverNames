@@ -292,6 +292,17 @@ A.db.targetOnlyVitals = false; A.RefreshVitals()
 A.db.targetOnlyVitals = true; A.RefreshVitals()
 equal(A.GetVitalsStatus().mode, "ENABLED, INACTIVE", "enabled without changed subscriptions is not active")
 plates = realPlates
+-- Off, nothing paused: arrivals and faction bursts touch no frame at all.
+A.db.targetOnlyVitals = false; A.RefreshVitals()
+equal(A.GetVitalsStatus().paused + A.GetVitalsStatus().pending, 0, "off: nothing left paused")
+local touched, realForbidden = 0, M.IsForbidden
+M.IsForbidden = function(self) touched = touched + 1; return realForbidden(self) end
+local idle = add("nameplate19", {friendly = true, health = 100, level = 1})
+driverEvent("UNIT_FACTION", "party1"); driverEvent("UNIT_FACTION", "nameplate19"); driverEvent("PLAYER_TARGET_CHANGED")
+equal(touched, 0, "off: plate arrivals and faction events do no work")
+subscriptions(idle, true, "off: arrival stays native")
+M.IsForbidden = realForbidden
+A.db.targetOnlyVitals = true; A.RefreshVitals()
 for _, frame in ipairs(frames) do equal(frame.scripts.OnUpdate, nil, "no polling loop installed") end
 equal(addonHandlerCalls, 0, "selection, compare, disable, rollback and recycling never call native handlers")
 print("PASS: " .. assertions .. " target-only vitals assertions; subscriptions restored without addon-driven native handlers.")
