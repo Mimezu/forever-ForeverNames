@@ -215,7 +215,17 @@ C_Texture={GetAtlasInfo=function(name)
  leftTexCoord=.1,rightTexCoord=.9,topTexCoord=.2,bottomTexCoord=.8}
 end}
 NineSliceUtil={ApplyLayoutByName=function(frame,name) frame.layout=name;frame.TopEdge=object() end}
+-- The version shown in the window comes from the TOC.
+local tocVersion
+do
+ local toc=assert(io.open(root..'ForeverNames.toc'))
+ tocVersion=toc:read('*a'):match('## Version:%s*([%d%.]+)')
+ toc:close()
+end
+C_AddOns={GetAddOnMetadata=function(name,field) if name=='ForeverNames' and field=='Version' then return tocVersion end end}
 for _,file in ipairs({'Core.lua','Fading.lua','NativeRenderer.lua','NativeVitals.lua','TargetHealthBar.lua','Players.lua','Icons.lua','Trainers.lua','PeopleBridge.lua','Wounded.lua','Threat.lua','QuestMarks.lua','VendorMarks.lua','HideAll.lua','OptionsSkin.lua','OptionsModern.lua','ColorPicker.lua','Options.lua','OptionsWindow.lua','Launcher.lua'}) do assert(loadfile(root..file))('ForeverNames',A) end
+C_AddOns=nil
+check(tocVersion~=nil and A.version==tocVersion,'version read from the TOC: '..tostring(A.version))
 -- Companion Journal installed too: your People list, the journal, and the API
 -- Forever Names asks for display names and icons. Its own namespace: C.
 local C={}

@@ -1,5 +1,11 @@
 local addonName, A = ...
-A.version = "1.23.0"
+-- The TOC's version (shown in the settings window and /fnames vitals).
+do
+    local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    local ok, version = false, nil
+    if get then ok, version = pcall(get, addonName, "Version") end
+    A.version = ok and type(version) == "string" and version ~= "" and version or "?"
+end
 A.defaults = {
     enabled = true,
     hideNativeNames = true, includeOppositeFaction = true, useOppositeFactionColor = true,
