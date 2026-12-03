@@ -452,7 +452,7 @@ local function BuildPlayers(kit, view, index, enabled)
     if index == 1 then
         local name = left:Card("Name", enabled)
         name:Check("Hide Blizzard player names", function() return db.hideNativePlayerNames end, function(v) A.SetOption("hideNativePlayerNames", v) end,
-            {tip = "Also hides friendly pets, minions and guardians. Unchecking restores previous name settings."})
+            {tip = "Pets and guardians too. Off restores your settings."})
         name:Color("Color", function() return db.playerColorMode end, function(v) A.SetOption("playerColorMode", v) end,
             function(anchor) A.PickPlayerColor(anchor) end, function() return db.colors.friendlyPlayer end,
             {choices = {{"Blizzard", "blizzard"}, {"Class", "class"}, {"Custom", "custom"}}})
@@ -477,7 +477,7 @@ local function BuildPlayers(kit, view, index, enabled)
         GuildCard(right, false, enabled)
     else
         local icons = left:Card("Icons", enabled)
-        icons:Note("Who gets an icon, in priority order (the first matches show):")
+        icons:Note("In priority order:")
         for _, relation in ipairs(A.relationships) do
             local frame, x, y = icons:Custom(300, ROW + 2)
             local shift = 74 -- against the card's right edge
@@ -599,10 +599,10 @@ local function BuildEnemies(kit, view, index, enabled)
         GuildCard(right, true, enabled)
     else
         local icons = left:Card("Icons", enabled)
-        icons:Check("Their faction emblem, before the name", function() return db.enemyFactionIcon end, function(v) A.SetOption("enemyFactionIcon", v) end)
+        icons:Check("Faction emblem", function() return db.enemyFactionIcon end, function(v) A.SetOption("enemyFactionIcon", v) end)
         icons:Check("In their class color", function() return db.enemyFactionClassColor end, function(v) A.SetOption("enemyFactionClassColor", v) end,
             {indent = true, when = function() return db.enemyFactionIcon end})
-        icons:Check("Crossed swords when their PvP flag is on", function() return db.enemyPvpIcon end, function(v) A.SetOption("enemyPvpIcon", v) end,
+        icons:Check("Swords when PvP flagged", function() return db.enemyPvpIcon end, function(v) A.SetOption("enemyPvpIcon", v) end,
             {tip = "They can be attacked by flagged players."})
         local swords = icons:Button("", function(button) A.PickRoleColor("enemyPvp", button) end, {same = true, well = true, width = 40, when = function() return db.enemyPvpIcon end})
         swords.swatch = swords:CreateTexture(nil, "ARTWORK")
@@ -630,7 +630,7 @@ local function BuildEnemies(kit, view, index, enabled)
         bar:End()
         local test = right:Card("Try it in the world")
         test:Check("Show friendly players as enemies", function() return A.enemyTest == true end, function(v) A.SetEnemyTest(v) end,
-            {tip = "Friendly players around you are drawn as opposite-faction players with these settings. Not saved. Also /fnames enemytest."})
+            {tip = "Not saved. Also /fnames enemytest."})
         test:End()
     end
 end
@@ -714,17 +714,17 @@ local function BuildNPCs(kit, view, index)
         {more = servicesNote})
     names:End()
     local quests = left:Card("Marks")
-    local questNote = "A yellow ! left of hostile and neutral enemies you need for an active quest: ones to kill, or ones that drop quest items. It goes away when the objective is done."
-    quests:Check("Show ! beside enemies for your quests", function() return db.questMark end, function(v) A.SetOption("questMark", v) end,
+    local questNote = "A ! beside enemies your quests need"
+    quests:Check("Quest enemies", function() return db.questMark end, function(v) A.SetOption("questMark", v) end,
         {more = questNote})
     quests:Check("Vendor coins", function() return db.vendorCoins end, function(v) A.SetOption("vendorCoins", v) end,
         {tip = "Needs Ten Minute Goblin"})
     quests:End()
     local trainers = left:Card("Trainers")
     trainers:Check("Profession trainer icon", function() return db.iconsProfessionTrainer end,
-        function(v) A.SetOption("iconsProfessionTrainer", v) end, {tip = "Only your professions"})
+        function(v) A.SetOption("iconsProfessionTrainer", v) end, {tip = "Your professions"})
     trainers:Check("Class trainer icon", function() return db.iconsClassTrainer end,
-        function(v) A.SetOption("iconsClassTrainer", v) end, {tip = "Only your class"})
+        function(v) A.SetOption("iconsClassTrainer", v) end, {tip = "Your class"})
     trainers:End()
     local threat = right:Card("Threat")
     local threatOn = function() return db.threat end
@@ -739,7 +739,7 @@ local function BuildNPCs(kit, view, index)
     target:Check("Brighter, bigger target", function() return db.targetBoost end, function(v) A.SetOption("targetBoost", v) end)
     target:End()
     local fix = right:Card("Mislabeled NPC?")
-    fix:Note("Target the NPC, then pick how it should be labeled. Auto returns it to automatic detection.")
+    fix:Note("Target the NPC, then pick its label.")
     for i, entry in ipairs({{"Vendor", "vendor"}, {"Quest giver", "quest"}, {"Service", "interactive"}, {"Hide", "hidenpc"}, {"Auto", "auto"}}) do
         fix:Button(entry[1], function() SlashCmdList.FOREVERNAMES(entry[2]) end,
             {same = i > 1, width = 68, tip = "Same as /fnames " .. entry[2] .. " with the NPC targeted."})
@@ -840,7 +840,7 @@ local function BuildAll(kit, view, index)
     local db = A.db
     local left, right = kit.Column(view, 0, 400), kit.Column(view, 410, 400)
     if index == 1 then
-        local opacityNote = "Multiplies the game's own distance fade. Only this addon's names."
+        local opacityNote = "On top of the game's distance fade"
         local labels = left:Card("Opacity of our names", nil, opacityNote)
         for _, setting in ipairs(A.labelOpacityControls) do
             labels:Step(setting.label, function() return Percent(db[setting.key]) end,
@@ -878,15 +878,15 @@ local function BuildAll(kit, view, index)
         global:End()
     else
         local text = left:Card("Text")
-        text:Check("Smooth scaling with Blizzard's font", function() return db.nativeSmoothScaling end, function(v) A.SetOption("nativeSmoothScaling", v) end,
-            {tip = "Labels use Blizzard's nameplate font and engine scaling, and replace native health bars and levels."})
+        text:Check("Smooth font scaling", function() return db.nativeSmoothScaling end, function(v) A.SetOption("nativeSmoothScaling", v) end,
+            {tip = "Like Blizzard's names"})
         text:Button("", function() SlashCmdList.FOREVERNAMES("compare"); A.RefreshOptions() end,
             {width = 190, label = function() return A.nativePlateTest and "Stop comparing" or "Compare with Blizzard" end,
-            tip = "Temporarily shows Blizzard's plates with the same distance and size settings. Click again to return."})
+            tip = "Blizzard's plates, same distance and size"})
         text:End()
         local perf = left:Card("Performance")
-        local perfNote = "Saves work in crowds. Friendly nameplates stay enabled while custom names or a health bar are on."
-        perf:Check("Health and level updates only for my target", function() return db.targetOnlyVitals end, function(v) A.SetOption("targetOnlyVitals", v) end,
+        local perfNote = "Saves work in crowds. Your target keeps its bar."
+        perf:Check("Pause crowd health updates", function() return db.targetOnlyVitals end, function(v) A.SetOption("targetOnlyVitals", v) end,
             {more = perfNote})
         perf:End()
         local minimap = left:Card("Minimap")
