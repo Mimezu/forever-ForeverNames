@@ -1,6 +1,6 @@
 local _, A = ...
 -- Relationship icons: small single-color glyphs next to friendly player names.
--- Every relationship is its own toggle (all off by default). Checks run only
+-- Every relationship is its own toggle (all on by default). Checks run only
 -- when a player plate renders; roster/friend-list events refresh the visible
 -- player plates once, coalesced, and are subscribed only while needed.
 local GLYPH_PATH = "Interface\\AddOns\\ForeverNames\\Media\\Glyphs\\"

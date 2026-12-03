@@ -1,6 +1,6 @@
 local _, A = ...
 -- Wounded-player bars: a thin bar under friendly players who are hurt, so you
--- can spot someone to help. Two toggles (everyone / group members), both off.
+-- can spot someone to help. Two toggles (everyone / group members), both on.
 --
 -- Health is a secret value for addons: Lua may not compare it. The bar never
 -- decides "wounded" itself. It hands the secret values to the StatusBar, and

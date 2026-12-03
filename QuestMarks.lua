@@ -1,5 +1,5 @@
 local _, A = ...
--- Quest enemies (off by default): a "!" to the left of hostile and neutral NPCs
+-- Quest enemies (on by default): a "!" to the left of hostile and neutral NPCs
 -- that belong to one of your active quests (kill targets, mobs that drop quest
 -- items). Blizzard keeps these plates; the mark is our own layer on top of the
 -- plate and never touches Blizzard's regions.
