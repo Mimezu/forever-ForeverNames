@@ -739,7 +739,7 @@ local function BuildNPCs(kit, view, index)
     target:Check("Brighter, bigger target", function() return db.targetBoost end, function(v) A.SetOption("targetBoost", v) end)
     target:End()
     local fix = right:Card("Mislabeled NPC?")
-    fix:Note("Target the NPC, then pick its label.")
+    fix:Note("Target the NPC, then pick its label. Auto: automatic again.")
     for i, entry in ipairs({{"Vendor", "vendor"}, {"Quest giver", "quest"}, {"Service", "interactive"}, {"Hide", "hidenpc"}, {"Auto", "auto"}}) do
         fix:Button(entry[1], function() SlashCmdList.FOREVERNAMES(entry[2]) end,
             {same = i > 1, width = 68, tip = "Same as /fnames " .. entry[2] .. " with the NPC targeted."})
@@ -885,7 +885,7 @@ local function BuildAll(kit, view, index)
             tip = "Blizzard's plates, same distance and size"})
         text:End()
         local perf = left:Card("Performance")
-        local perfNote = "Saves work in crowds. Your target keeps its bar."
+        local perfNote = "Friendly plates: health and level. Saves work in crowds."
         perf:Check("Pause crowd health updates", function() return db.targetOnlyVitals end, function(v) A.SetOption("targetOnlyVitals", v) end,
             {more = perfNote})
         perf:End()
