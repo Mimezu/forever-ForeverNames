@@ -8,6 +8,20 @@ turn features off to get back to the plain 1.6.1 look.
 The notes at the end (settings, beta workaround, verification, A/B baseline)
 are from the 1.2-1.5 era and kept as history.
 
+## 1.25.5
+
+- The settings window shows the real version (it said v1.23.0).
+- Threat on a boss (secret values) can no longer throw a Lua error.
+- `/fnames enemynames` toggles even when its key is set to Hold.
+- **Hide while fishing** applies when you change it: off brings names back
+  at once.
+- Less work: no crowd-vitals checks while that option is off, plate
+  arrivals skip the target marks, no garbage per queued plate or threat
+  update.
+- Shorter labels and tooltips in the settings window (for example **Quest
+  enemies**, **Pause crowd health updates**, **Faction emblem**).
+- The README is one screen; this history moved here.
+
 ## 1.25.4
 
 - The level badge **Style** (Plain / Minimal / Default / Classic) is back in
