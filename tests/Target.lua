@@ -142,6 +142,20 @@ fire('PLAYER_TARGET_CHANGED')
 equal(mark.border.shown, false, 'secret attackable: nothing')
 attackable = true
 
+-- Plates arriving: only your target's plate updates the marks.
+local lookups, realGet = 0, C_NamePlate.GetNamePlateForUnit
+C_NamePlate.GetNamePlateForUnit = function(u) lookups = lookups + 1; return realGet(u) end
+function UnitIsUnit(a, b) return a == 'nameplate1' and b == 'target' end
+timers = {}
+fire('NAME_PLATE_UNIT_ADDED', 'nameplate7')
+equal(lookups, 0, 'another plate arriving: no work'); equal(#timers, 0, 'and no second look')
+fire('NAME_PLATE_UNIT_ADDED', 'nameplate1')
+check(lookups > 0, 'target plate arriving: marks updated'); equal(#timers, 1, 'and looked at again next frame')
+function UnitIsUnit() return secret end
+lookups = 0; fire('NAME_PLATE_UNIT_ADDED', 'nameplate7')
+check(lookups > 0, 'unknown whether it is the target: updated')
+C_NamePlate.GetNamePlateForUnit, UnitIsUnit = realGet, nil
+
 -- Turning the boost off in combat waits, then restores the default.
 lockdown = true
 A.db.targetBoost = false

@@ -219,6 +219,10 @@ events:SetScript("OnEvent", function(_, event, a1, a2)
         if C_Timer and C_Timer.After then
             C_Timer.After(FAIL_TIME + 0.05, function() if token == pendingClear then A.UpdateTargetMarks() end end)
         end
+    elseif event == "NAME_PLATE_UNIT_ADDED" then
+        -- In a crowd most plates are not your target's: they change nothing.
+        local ok, isTarget = Call(UnitIsUnit, a1, "target")
+        if ok and Public(isTarget) and isTarget == false then return end
     elseif event == "NAME_PLATE_UNIT_REMOVED" then
         local ok, plate = Call(C_NamePlate.GetNamePlateForUnit, a1)
         if ok and plate and plate == shownOn then Clear(plate); shownOn = nil end
