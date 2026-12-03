@@ -58,4 +58,17 @@ A.ToggleLabels(false)
 hand = 6256; ev(nil, 'PLAYER_EQUIPMENT_CHANGED', 16)
 A.ToggleLabels(false)
 eq(A.fishingHid, nil, 'your own show takes over')
+-- the option switched off while fishing hid everything: back at once
+hand = 6256; ev(nil, 'PLAYER_EQUIPMENT_CHANGED', 16)
+eq(cvars.nameplateShowEnemies, '0', 'fishing: hidden')
+A.db.hideWhileFishing = false; A.CheckFishing()
+eq(cvars.nameplateShowEnemies, '1', 'option off: back at once')
+eq(A.fishingHid, nil, 'no longer hidden by fishing')
+A.db.hideWhileFishing = true; A.CheckFishing()
+eq(cvars.nameplateShowEnemies, '0', 'option on with the pole in hand: hidden')
+combat = true; A.db.hideWhileFishing = false; A.CheckFishing()
+eq(cvars.nameplateShowEnemies, '0', 'in a fight the plates wait')
+combat = false
+for _, f in ipairs(frames) do if f.events.PLAYER_REGEN_ENABLED and f.OnEvent then f.OnEvent(f, 'PLAYER_REGEN_ENABLED') end end
+eq(cvars.nameplateShowEnemies, '1', 'and come back when it ends')
 print(('PASS: fishing hide (%d checks)'):format(checks))

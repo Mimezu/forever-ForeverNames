@@ -106,7 +106,7 @@ local fishing = CreateFrame("Frame")
 for _, event in ipairs({"PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED"}) do
     fishing:RegisterEvent(event)
 end
-fishing:SetScript("OnEvent", function(_, event, slot)
+local function CheckFishing(_, event, slot)
     if not A.db then return end
     if event == "PLAYER_EQUIPMENT_CHANGED" and slot ~= 16 then return end
     -- (the fight's first moment: not locked yet, so the plates can still come back)
@@ -119,7 +119,10 @@ fishing:SetScript("OnEvent", function(_, event, slot)
         A.fishingHid = nil
         A.ToggleLabels(false, true)
     end
-end)
+end
+fishing:SetScript("OnEvent", CheckFishing)
+-- "Hide while fishing" changed: it applies now, not at the next pole change.
+function A.CheckFishing() CheckFishing(nil, "SETTING") end
 
 -- Login: anything still stored away from last time comes back.
 function A.RestoreHiddenNames()
