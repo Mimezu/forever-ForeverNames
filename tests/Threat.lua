@@ -145,6 +145,10 @@ Fire('UNIT_THREAT_LIST_UPDATE')
 equal(m.glow.fromBoolean, secret, 'secret: halo opacity from the secret')
 check(not m.breath.playing, 'secret: no breath over it')
 equal(m.line.value, secret, 'secret: line fills from the secret'); check(not m.who.shown, 'secret: name waits')
+-- Only the status secret: the halo still takes the readable answer, without the breath.
+threat.tanking, threat.status = false, secret
+Fire('UNIT_THREAT_LIST_UPDATE')
+equal(m.glow.fromBoolean, false, 'secret status: halo from the readable answer'); check(not m.breath.playing, 'secret status: no breath')
 
 -- Plate gone: cleared; option off: everything gone.
 threat.tanking, threat.status = false, 1; lead = 150

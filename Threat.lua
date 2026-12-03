@@ -104,7 +104,8 @@ local function Clear(mark)
     if mark.breath and mark.breath:IsPlaying() then mark.breath:Stop() end
 end
 
-local function Glow(mark, shown, alpha)
+-- secret: alpha is the game's secret "is it on me" (never compared in Lua).
+local function Glow(mark, shown, alpha, secret)
     local db = A.db
     if not db.threatGlow or shown == false then
         mark.glow:Hide()
@@ -114,7 +115,7 @@ local function Glow(mark, shown, alpha)
     mark.glow:Show()
     -- A secret "is it on me": the halo's opacity follows it without Lua
     -- reading it (and without the breath, which would set it again).
-    if alpha ~= nil then
+    if secret then
         if mark.breath and mark.breath:IsPlaying() then mark.breath:Stop() end
         if not Call(mark.glow.SetAlphaFromBoolean, mark.glow, alpha, 0, 1) then mark.glow:Hide() end
         return
@@ -167,7 +168,8 @@ function A.UpdateThreat(unit)
     local ok, tanking, status, scaled = Call(UnitDetailedThreatSituation, "player", unit)
     local db = A.db
     -- Not on your threat list: loose if it attacks one of you, else nothing.
-    if not ok or status == nil then
+    -- (A secret status is never compared, not even with nil.)
+    if not ok or (Public(status) and status == nil) then
         if not HitsGroup(unit) then Clear(marks[plate]); return end
         local mark = Mark(plate)
         Place(mark, frame)
@@ -178,13 +180,14 @@ function A.UpdateThreat(unit)
     Place(mark, frame)
     if not Public(tanking) or not Public(status) then
         -- Secret: the halo's opacity takes the answer, the line its value.
-        Glow(mark, true, tanking)
+        Glow(mark, true, tanking, true)
         mark.who:Hide()
         if db.threatLine then
             local okLead, lead = Call(UnitThreatPercentageOfLead, "player", unit)
             mark.line:SetMinMaxValues(100, FULL)
             mark.line:SetStatusBarColor(IRON[1], IRON[2], IRON[3])
-            if okLead and lead ~= nil and Call(mark.line.SetValue, mark.line, lead) then mark.line:Show() else mark.line:Hide() end
+            local hasLead = okLead and (not Public(lead) or lead ~= nil)
+            if hasLead and Call(mark.line.SetValue, mark.line, lead) then mark.line:Show() else mark.line:Hide() end
         else mark.line:Hide() end
         return
     end
