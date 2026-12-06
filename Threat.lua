@@ -80,9 +80,10 @@ local function Mark(plate)
 end
 
 -- Under Blizzard's health bar, or under the plate's middle without one.
+-- (false = placed without a bar, so that case is not redone every event.)
 local function Place(mark, frame)
-    local bar = frame and frame.HealthBarsContainer
-    if mark.anchor == bar and mark.anchor ~= nil then return end
+    local bar = frame and frame.HealthBarsContainer or false
+    if mark.anchor == bar then return end
     mark.anchor = bar
     local line, glow, who = mark.line, mark.glow, mark.who
     line:ClearAllPoints(); glow:ClearAllPoints(); who:ClearAllPoints()
@@ -171,6 +172,7 @@ function A.UpdateThreat(unit)
     if not plate then return end
     if not Wanted() then Clear(marks[plate]); return end
     local frame = not (plate.IsForbidden and plate:IsForbidden()) and plate.UnitFrame or nil
+    if frame and frame.IsForbidden and frame:IsForbidden() then frame = nil end
     local ok, tanking, status, scaled = Call(UnitDetailedThreatSituation, "player", unit)
     local db = A.db
     -- Not on your threat list: loose if it attacks one of you, else nothing.
@@ -264,6 +266,18 @@ function A.UpdateThreatEvents()
             local unit = "nameplate" .. i
             local ok, exists = Call(UnitExists, unit)
             if ok and Public(exists) and exists == true then Track(unit) end
+        end
+        -- Plate tokens can go past 40 (nameplate41 and up): take those from
+        -- the plates themselves.
+        local okPlates, plates = Call(C_NamePlate.GetNamePlates)
+        if okPlates and type(plates) == "table" then
+            for _, plate in pairs(plates) do
+                if not (plate.IsForbidden and plate:IsForbidden()) then
+                    local unit = plate.namePlateUnitToken or (plate.UnitFrame and plate.UnitFrame.unit)
+                    local index = Public(unit) and type(unit) == "string" and tonumber(unit:match("^nameplate(%d+)$"))
+                    if index and index > 40 then Track(unit) end
+                end
+            end
         end
     else
         for unit in pairs(tracked) do Untrack(unit) end

@@ -120,6 +120,7 @@ function A.UpdateTargetMarks()
     shownOn = plate
     if not plate then return end
     local frame = plate.UnitFrame
+    if frame and frame.IsForbidden and frame:IsForbidden() then frame = nil end
     local bars = frame and frame.HealthBarsContainer
     local bar = bars and bars.healthBar
     local mark = Mark(plate)

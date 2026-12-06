@@ -59,6 +59,8 @@ local function HookTooltip()
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(tooltip)
         local db = A.db
         if not (db and db.enabled and db.vendorCoins) or not tooltip.GetUnit then return end
+        -- Not our own hidden subtitle reader (Core.lua): it reads the lines.
+        if tooltip == _G.ForeverNamesTitleScanner then return end
         local ok, _, unit = pcall(tooltip.GetUnit, tooltip)
         if not ok or not Public(unit) or type(unit) ~= "string" then return end
         local mark = A.VendorMark(A.NPCID(unit))

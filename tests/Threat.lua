@@ -166,4 +166,32 @@ Fire('NAME_PLATE_UNIT_ADDED'); check(m.glow.shown, 'back')
 A.db.threat = false; A.UpdateThreatEvents()
 check(not m.glow.shown, 'option off: cleared'); check(not events.events.UNIT_THREAT_LIST_UPDATE, 'option off: not listening')
 
+-- Turning it on finds plates past nameplate40 too (from the plates themselves).
+do
+    local far = Obj(); far.namePlateUnitToken = 'nameplate57'; far.UnitFrame = {}
+    local realGet, realExists = C_NamePlate.GetNamePlateForUnit, UnitExists
+    C_NamePlate.GetNamePlateForUnit = function(u) if u == 'nameplate57' then return far end return realGet(u) end
+    C_NamePlate.GetNamePlates = function() return {plate, far} end
+    UnitExists = function(u) return u == 'nameplate1' or u == 'nameplate57' end
+    local realName = UnitName
+    UnitName = function(u) if u == 'nameplate57target' then return target.name end return realName(u) end
+    local realIsUnit = UnitIsUnit
+    UnitIsUnit = function(a, b) return (a == 'nameplate1target' or a == 'nameplate57target') and b == 'player' and target.me end
+    threat.tanking, threat.status, threat.scaled = false, 1, 70; target.me = false
+    local before = #frames
+    A.db.threat = true; A.UpdateThreatEvents()
+    local farMark
+    for i = before + 1, #frames do if frames[i].glow then farMark = frames[i] end end
+    check(farMark and farMark.glow.shown, 'plate past 40 tracked when turned on')
+    -- No health bar on that plate: placed once, not again on every event.
+    local placed = farMark.line.h
+    farMark.line.h = nil
+    events.scripts.OnEvent(events, 'UNIT_THREAT_LIST_UPDATE', 'nameplate57')
+    equal(farMark.line.h, nil, 'no bar: not placed again each event')
+    farMark.line.h = placed
+    A.db.threat = false; A.UpdateThreatEvents()
+    check(not farMark.glow.shown, 'option off: past-40 plate cleared too')
+    C_NamePlate.GetNamePlateForUnit, C_NamePlate.GetNamePlates, UnitExists = realGet, nil, realExists
+    UnitName, UnitIsUnit = realName, realIsUnit
+end
 print('PASS: ' .. passed .. ' threat assertions')

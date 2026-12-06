@@ -2154,6 +2154,12 @@ do
  function tip:GetUnit() return 'Guard','nameplate402' end
  unitCall(tip)
  equal(#tip.lines,1,'an unmarked NPC gets no line')
+ -- Our own hidden subtitle reader never gets the line (it reads the lines).
+ local scanner=ForeverNamesTitleScanner or CreateFrame('GameTooltip','ForeverNamesTitleScanner')
+ scanner.added=0;function scanner:GetUnit() return 'Grocer','nameplate401' end;function scanner:AddLine() self.added=self.added+1 end
+ unitCall(scanner)
+ equal(scanner.added,0,'the subtitle reader gets no Resell line')
+ scanner.GetUnit,scanner.AddLine=nil,nil
  -- the option
  A.SetOption('vendorCoins',false);settle()
  equal(coin(grocer),nil,'option off: coin gone')
@@ -2390,6 +2396,13 @@ do
  equal(windowKey.text,'SHIFT-N','the key shows on the keycap')
  windowKey.scripts.OnClick(windowKey);windowKey.scripts.OnKeyDown(windowKey,'ESCAPE')
  equal(binds['SHIFT-N'],'FOREVERNAMES_TOGGLE_WINDOW','Esc cancels')
+ -- Closing the page while it listens ends the capture (keys and modifiers free again).
+ windowKey.scripts.OnClick(windowKey)
+ equal(A.keyCapturing,true,'listening again')
+ windowKey:Hide();windowKey.scripts.OnHide(windowKey);windowKey:Show()
+ equal(A.keyCapturing,nil,'hidden mid-capture: capture over')
+ equal(windowKey.keyboard,false,'and the keyboard released')
+ equal(windowKey.scripts.OnKeyDown,nil,'no key handler left behind')
  A.BindKey('FOREVERNAMES_TOGGLE_WINDOW',nil)
  IsAltKeyDown,IsControlKeyDown,IsShiftKeyDown=nil,nil,nil
  GetBindingKey,SetBinding,GetBindingAction,SaveBindings=nil,nil,nil,nil

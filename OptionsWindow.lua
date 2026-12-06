@@ -806,6 +806,14 @@ StartCapture = function(action, button)
     if capturing then StopCapture() end
     capturing = {action = action, button = button}
     A.keyCapturing = true
+    -- The window (or Settings page) closing mid-capture ends it: no keyboard
+    -- left grabbed by a hidden button, modifier keys working again.
+    if not button.fnStopOnHide and button.HookScript then
+        button.fnStopOnHide = true
+        button:HookScript("OnHide", function(self)
+            if capturing and capturing.button == self then StopCapture() end
+        end)
+    end
     button:EnableKeyboard(true)
     if button.SetPropagateKeyboardInput then button:SetPropagateKeyboardInput(false) end
     -- Shift, Ctrl or Alt pressed and released alone: that modifier is the key.

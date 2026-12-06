@@ -46,6 +46,7 @@ function A.NPCPerson(unit, record)
     if A.PersonIcon(person) then
         icons = record and record.npcIcons or {}
         if record then record.npcIcons = icons end
+        for i = #icons, 2, -1 do icons[i] = nil end -- trainer/coin are added after
         icons[1], icons.person = "people", person
     end
     return person, icons
