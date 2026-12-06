@@ -126,6 +126,7 @@ local function CreateWheel(parent, name, skin)
     end
     frame.cancelButton = Button("Cancel", 38, function() frame:Close(false) end)
     frame.done = Button("Done", 170, function() frame:Close(true) end)
+    if A.CleanSkin then A.CleanSkin:Primary(frame.done) end
     frame:SetScript("OnHide", function(self) self:Close(false) end)
     return frame
 end
@@ -202,6 +203,7 @@ local function Create()
     frame.wheel:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
     frame.cancelButton = Button("Cancel", 162, -202, 76, function() frame:Cancel() end)
     frame.done = Button("Done", 244, -202, 76, function() frame.committed = true; frame:Hide() end)
+    if A.CleanSkin then A.CleanSkin:Primary(frame.done) end
     -- Optional follow-the-player colors (icons): chosen instead of a fixed color.
     frame.modeLabel = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     frame.modeLabel:SetPoint("TOPLEFT", 24, -204); frame.modeLabel:SetText("Or use")
@@ -219,6 +221,7 @@ local function Create()
         button.wash = button:CreateTexture(nil, "ARTWORK")
         button.wash:SetPoint("TOPLEFT", 4, -4); button.wash:SetPoint("BOTTOMRIGHT", -4, 4)
         button.wash:SetColorTexture(1, 0.72, 0.2, 0.2)
+        if A.CleanSkin then A.CleanSkin:Watch(button, button.wash) end
         frame.modeButtons[i] = button
     end
 
@@ -291,6 +294,7 @@ function A.PickGlyph(anchor, current, color, apply, allowNone)
         none.wash = none:CreateTexture(nil, "ARTWORK")
         none.wash:SetPoint("TOPLEFT", 4, -4); none.wash:SetPoint("BOTTOMRIGHT", -4, 4)
         none.wash:SetColorTexture(1, 0.72, 0.2, 0.2)
+        if A.CleanSkin then A.CleanSkin:Watch(none, none.wash) end
         none:SetScript("OnClick", function()
             local done = frame.apply
             frame.apply = nil
@@ -345,6 +349,7 @@ function A.PickColor(anchor, r, g, b, apply, cancel, modes)
         local selected = modes and modes.current == button.mode
         button.wash:SetShown(selected and true or false)
         if selected then button:GetFontString():SetTextColor(1, 0.82, 0) else button:GetFontString():SetTextColor(0.9, 0.9, 0.9) end
+        if A.CleanSkin then A.CleanSkin:Paint(button) end
     end
     popover:Show()
     return popover

@@ -223,7 +223,7 @@ do
  toc:close()
 end
 C_AddOns={GetAddOnMetadata=function(name,field) if name=='ForeverNames' and field=='Version' then return tocVersion end end}
-for _,file in ipairs({'Core.lua','Fading.lua','NativeRenderer.lua','NativeVitals.lua','TargetHealthBar.lua','Players.lua','Icons.lua','Trainers.lua','PeopleBridge.lua','Wounded.lua','Threat.lua','QuestMarks.lua','VendorMarks.lua','HideAll.lua','OptionsSkin.lua','OptionsModern.lua','ColorPicker.lua','Options.lua','OptionsWindow.lua','Launcher.lua'}) do assert(loadfile(root..file))('ForeverNames',A) end
+for _,file in ipairs({'Core.lua','Fading.lua','NativeRenderer.lua','NativeVitals.lua','TargetHealthBar.lua','Players.lua','Icons.lua','Trainers.lua','PeopleBridge.lua','Wounded.lua','Threat.lua','QuestMarks.lua','VendorMarks.lua','HideAll.lua','OptionsSkin.lua','CleanSkin.lua','OptionsModern.lua','ColorPicker.lua','Options.lua','OptionsWindow.lua','Launcher.lua'}) do assert(loadfile(root..file))('ForeverNames',A) end
 C_AddOns=nil
 check(tocVersion~=nil and A.version==tocVersion,'version read from the TOC: '..tostring(A.version))
 -- Companion Journal installed too: your People list, the journal, and the API
@@ -2040,6 +2040,28 @@ do
   A.SelectOptionsPage(i)
   for v=1,#entry.views do entry.select(v);A.RefreshOptions() end
  end
+ -- Clean Forever (CleanSkin.lua): picked in All names > Text & tools > Look;
+ -- every page paints, and Legacy comes back whole.
+ equal(A.defaults.optionsTheme,'legacy','Legacy look by default')
+ local cleanCell
+ for _,f in ipairs(frames) do
+  if f.kind=='Button' and f.label and f.label.text=='Clean Forever' and A.CleanSkin.items[f] then cleanCell=f end
+ end
+ check(cleanCell,'the Look card offers Clean Forever')
+ A.SelectOptionsPage(4);A.optionsPages[4].select(2)
+ cleanCell.scripts.OnClick(cleanCell)
+ equal(A.db.optionsTheme,'clean','Clean Forever is saved')
+ equal(window.legacyBorder.shown,false,'Clean covers the Legacy metal')
+ for i,entry in ipairs(A.optionsPages) do
+  A.SelectOptionsPage(i)
+  for v=1,#entry.views do entry.select(v);A.RefreshOptions() end
+ end
+ local painted=0
+ for f,item in pairs(A.CleanSkin.items) do if item.covered then painted=painted+1 end end
+ check(painted>200,'Clean paints the whole window: '..painted)
+ A.SetOptionsTheme('legacy')
+ equal(window.legacyBorder.shown,true,'Legacy metal back')
+ for f,item in pairs(A.CleanSkin.items) do check(not item.covered,'Legacy gets back '..item.role) end
  A.optionsCloseButton.scripts.OnClick()
  equal(window.shown,false,'Close closes it')
  SlashCmdList.FOREVERNAMES('layout b')

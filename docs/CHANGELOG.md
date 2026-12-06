@@ -8,6 +8,16 @@ turn features off to get back to the plain 1.6.1 look.
 The notes at the end (settings, beta workaround, verification, A/B baseline)
 are from the 1.2-1.5 era and kept as history.
 
+## 1.26.0 Clean Forever
+
+- A second look for Forever Names' own windows, **Clean Forever** (All
+  names > Text & tools > Look), the same as BindCards' Clean Forever: smooth
+  warm dark gradients, rounded surfaces, a soft gold rim and glow on what is
+  picked or under the mouse. Settings, color picker, color wheel and icon
+  picker; nameplates keep their look. Legacy stays the default, and switching
+  back gives it back whole.
+- New art in `Media\Clean` (needs a full game restart once).
+
 ## 1.25.6
 
 - A plate leaving in combat lets go at once: a recycled plate never shows

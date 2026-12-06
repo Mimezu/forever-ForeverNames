@@ -34,6 +34,7 @@ A.defaults = {
     playerUnknownMode = "name", playerStrangerStyle = "raceclass",
     knownGroup = true, knownGuild = true, knownFriends = true,
     optionsPage = 1,
+    optionsTheme = "legacy", -- look of our windows: "legacy" or "clean" (CleanSkin.lua)
     minimapIcon = true, minimapAngle = 200, -- the minimap button (Launcher.lua); angle in degrees
     colors = { vendor = {0.35, 0.9, 0.55}, quest = {1, 0.82, 0.2}, interactive = {0.65, 0.85, 1}, oppositeFaction = {1, 0.5, 0.15}, friendlyPlayer = {0.55, 0.8, 1}, playerLevel = {0.78, 0.78, 0.78} },
 }

@@ -42,12 +42,12 @@ From the `_forever_` folder:
 for f in Interface/AddOns/ForeverNames/tests/*.lua; do lua5.1 "$f" | tail -1; done
 ```
 
-## Latest: 1.25.6
+## Latest: 1.26.0
 
-- Fixes: plates leaving in combat; threat past 40 plates; key capture
-  ends when the window closes.
-- Less garbage per render.
+- New look for the windows: **Clean Forever** (All names > Text & tools >
+  Look), like BindCards. Restart the game once for its art.
 
 ## More
 
 - [Changes](docs/CHANGELOG.md)
+- [Clean Forever skin](docs/CLEAN-SKIN.md)

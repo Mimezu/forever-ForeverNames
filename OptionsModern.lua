@@ -23,6 +23,7 @@ function A.ModernKit(kit)
         if skin and skin.Plate then
             local art = skin.Plate(group, PLATE)
             group:HookScript("OnSizeChanged", function() art:Update() end)
+            if A.CleanSkin then A.CleanSkin:Add(group, "group", {plates = {art}}) end
         else
             local fill = group:CreateTexture(nil, "BACKGROUND")
             fill:SetAllPoints()
@@ -58,6 +59,10 @@ function A.ModernKit(kit)
         cell:SetScript("OnDisable", function(self) self.label:SetAlpha(0.4) end)
         cell:SetScript("OnEnable", function(self) self.label:SetAlpha(1) end)
         cell:SetScript("OnClick", onClick)
+        if A.CleanSkin then
+            A.CleanSkin:Add(cell, "cell", {textures = {cell.wash, hover}, inset = {2, 2, 2, 2},
+                selected = function() return cell.selected end})
+        end
         return cell
     end
     -- Natural widths, plus an equal share of the spare room (avail nil: natural).
@@ -80,7 +85,10 @@ function A.ModernKit(kit)
     end
     local function Paint(cell, selected)
         cell.wash:SetShown(selected)
-        cell.label:SetTextColor(unpack(selected and GOLD or PLAIN))
+        cell.selected = selected and true or false
+        local clean = A.CleanSkin
+        cell.label:SetTextColor(unpack(clean and clean:Ink(selected and "goldInk" or "text") or (selected and GOLD or PLAIN)))
+        if clean then clean:Paint(cell) end
     end
     local function StepGroup(parent, x, y, valueWidth, onStep)
         local group = Group(parent, 48 + valueWidth)
@@ -113,9 +121,11 @@ function A.ModernKit(kit)
     function kit.Tabs(parent, x, y, labels, get, set)
         local tabs = {}
         local function Color(tab)
-            if tab.index == get() then tab.label:SetTextColor(unpack(GOLD))
-            elseif tab.over then tab.label:SetTextColor(1, 1, 1)
-            else tab.label:SetTextColor(0.62, 0.60, 0.55) end
+            local clean = A.CleanSkin
+            if tab.index == get() then tab.label:SetTextColor(unpack(clean and clean:Ink("goldInk") or GOLD))
+            elseif tab.over then tab.label:SetTextColor(unpack(clean and clean:Ink("title") or {1, 1, 1}))
+            else tab.label:SetTextColor(unpack(clean and clean:Ink("muted") or {0.62, 0.60, 0.55})) end
+            if clean then clean:Paint(tab) end
         end
         for i, label in ipairs(labels) do
             local width = Width("GameFontNormal", label) + 16
@@ -136,6 +146,10 @@ function A.ModernKit(kit)
                 if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB) end
                 set(i)
             end)
+            if A.CleanSkin then
+                A.CleanSkin:Add(tab, "tab", {textures = {tab.line}, inset = {2, 3, 2, 3},
+                    selected = function() return tab.index == get() end})
+            end
             tabs[i] = tab
             x = x + width + 4
         end
@@ -208,6 +222,7 @@ function A.ModernKit(kit)
         check:SetScript("OnClick", function(box) set(box:GetChecked() == true) end)
         local tip = TipOf(o)
         if tip then Tooltip(check, tip) end
+        if A.CleanSkin then A.CleanSkin:Add(check, "check", {inset = {3, 3, 3, 3}}) end
         row.next = x + width + 14
         Join(row, o)
         On(function()
@@ -370,15 +385,18 @@ function A.ModernKit(kit)
             local wash = card.frame:CreateTexture(nil, "BACKGROUND", nil, -2)
             wash:SetAllPoints()
             wash:SetColorTexture(0.25, 0.17, 0.085, 0.16)
+            local legacy = {wash}
             -- Edges follow the card as its rows come and go.
             local function Edge(from, to, alpha, vertical)
                 local line = card.frame:CreateTexture(nil, "BORDER")
                 line:SetPoint(from, 0, 0); line:SetPoint(to, 0, 0)
                 if vertical then line:SetWidth(1) else line:SetHeight(1) end
                 line:SetColorTexture(0.68, 0.50, 0.26, alpha)
+                legacy[#legacy + 1] = line
             end
             Edge("TOPLEFT", "TOPRIGHT", 0.55); Edge("BOTTOMLEFT", "BOTTOMRIGHT", 0.3)
             Edge("TOPLEFT", "BOTTOMLEFT", 0.3, true); Edge("TOPRIGHT", "BOTTOMRIGHT", 0.3, true)
+            if A.CleanSkin then A.CleanSkin:Add(card.frame, "card", {textures = legacy}) end
             if title then
                 local heading = Text(card.frame, title, PAD, -11, "GameFontNormal")
                 if tip then

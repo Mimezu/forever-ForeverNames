@@ -100,6 +100,7 @@ local function NewKit(frame)
         text:SetWidth(width - 20); text:SetJustifyH("LEFT")
         check:SetScript("OnClick", function(box) set(box:GetChecked() == true) end)
         if o.tip then Tooltip(check, o.tip) end
+        if A.CleanSkin then A.CleanSkin:Add(check, "check", {inset = {3, 3, 3, 3}}) end
         self:Advance(width, ROW)
         On(function()
             check:SetChecked(get() and true or false)
@@ -253,8 +254,9 @@ local function Preview(parent, paint)
     strip:SetPoint("TOPLEFT", 0, 0)
     strip:SetSize(810, PREVIEW_H)
     -- Frame Gambit's card leather, a shade darker than the window (an inset).
+    local legacy = {}
     if A.OptionsSkin and A.OptionsSkin.Leather then
-        A.OptionsSkin.Leather(strip, 0.72)
+        legacy[1] = A.OptionsSkin.Leather(strip, 0.72)
     else
         local wash = strip:CreateTexture(nil, "BACKGROUND")
         wash:SetAllPoints(); wash:SetColorTexture(0.16, 0.11, 0.06, 0.9)
@@ -263,7 +265,10 @@ local function Preview(parent, paint)
         local line = strip:CreateTexture(nil, "BORDER")
         line:SetPoint(edge[1]); line:SetPoint(edge[2]); line:SetHeight(1)
         line:SetColorTexture(0.68, 0.50, 0.26, 0.4)
+        legacy[#legacy + 1] = line
     end
+    -- Clean Forever: a dark inset well instead.
+    if A.CleanSkin then A.CleanSkin:Add(strip, "well", {textures = legacy}) end
     local tag = strip:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     tag:SetPoint("TOPLEFT", 8, -4); tag:SetText("PREVIEW")
     local slots = {}
@@ -900,6 +905,12 @@ local function BuildAll(kit, view, index)
         local minimap = left:Card("Minimap")
         minimap:Check("Minimap icon", function() return db.minimapIcon end, function(v) A.SetMinimapIcon(v) end)
         minimap:End()
+        -- The look of these windows (CleanSkin.lua); nameplates keep theirs.
+        local look = left:Card("Look", nil, "These windows only")
+        look:Seg("Theme", A.CleanSkin and A.CleanSkin.themes or {{"Legacy", "legacy"}},
+            function() return db.optionsTheme == "clean" and "clean" or "legacy" end,
+            function(value) A.SetOptionsTheme(value) end)
+        look:End()
         local keys = right:Card("Keys")
         keys:Note("Click, then press a key. Shift, Ctrl or Alt alone: hold. Esc cancels.")
         for _, entry in ipairs(KEY_ACTIONS) do
@@ -1008,7 +1019,8 @@ local function BuildWindow()
         local function GetMaster() return db[info.master[2]] end
         local function SetMaster(value) A.SetOption(info.master[2], value) end
         -- One header line: the page, its views as tabs, its master switch.
-        kit.Text(page.frame, info.name, 4, -9, "GameFontNormalLarge")
+        local title = kit.Text(page.frame, info.name, 4, -9, "GameFontNormalLarge")
+        if A.CleanSkin then A.CleanSkin:Text(title, "title") end
         local titleWidth = kit.Width("GameFontNormalLarge", info.name)
         local hit = CreateFrame("Frame", nil, page.frame)
         hit:SetPoint("TOPLEFT", 0, -4)
@@ -1054,6 +1066,7 @@ local function BuildWindow()
             mask:SetAtlas("common-sidetab-mask", true)
             mask:SetPoint("CENTER")
             icon:AddMaskTexture(mask)
+            icon.masked = mask
         else
             icon:SetSize(34, 34)
         end
@@ -1070,6 +1083,13 @@ local function BuildWindow()
             Select(i)
         end)
         kit.Tooltip(tab, info.name)
+        -- Clean Forever: a smooth plate (bronze and gold when picked), the
+        -- icon square and unmasked inside it.
+        if A.CleanSkin then
+            A.CleanSkin:Add(tab, "sidetab", {textures = {background, tab.selected, hover}, inset = {0, 3, 8, 3},
+                selected = function() return tab.selected:IsShown() end, watch = {tab.selected},
+                icon = icon, mask = tab.CreateMaskTexture and icon.AddMaskTexture and icon.masked or nil})
+        end
         if i == 1 then tab:SetPoint("TOPLEFT", border, "TOPRIGHT", 0, -44 / TAB_SCALE)
         else tab:SetPoint("TOPLEFT", tabs[i - 1], "BOTTOMLEFT", 0, -2) end
         tabs[i] = tab
@@ -1081,6 +1101,7 @@ local function BuildWindow()
     local enableText = enableBox.Text or enableBox.text
     enableText:SetFontObject("GameFontHighlight"); enableText:SetText("Enable Forever Names"); enableText:SetWidth(200); enableText:SetJustifyH("LEFT")
     enableBox:SetScript("OnClick", function(box) A.SetOption("enabled", box:GetChecked() == true) end)
+    if A.CleanSkin then A.CleanSkin:Add(enableBox, "check", {inset = {4, 4, 4, 4}}) end
     local close = kit.Button(frame, "Close", 0, 0, 100, function() frame:Hide() end, 24)
     close:ClearAllPoints(); close:SetPoint("BOTTOMRIGHT", -18, 14)
     -- "Names | Journal": the two windows of the suite, one switch (with both installed).

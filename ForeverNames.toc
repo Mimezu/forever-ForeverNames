@@ -2,7 +2,7 @@
 ## Title: Forever Names
 ## Notes: Custom friendly player names and NPC names with real subtitles and role colors.
 ## Author: Mimezu
-## Version: 1.25.6
+## Version: 1.26.0
 ## SavedVariables: ForeverNamesDB
 ## LoadSavedVariablesFirst: 1
 # Settings load through native SavedVariables.
@@ -26,6 +26,7 @@ QuestMarks.lua
 VendorMarks.lua
 HideAll.lua
 OptionsSkin.lua
+CleanSkin.lua
 OptionsModern.lua
 ColorPicker.lua
 Options.lua
