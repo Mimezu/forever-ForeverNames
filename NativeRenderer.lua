@@ -23,6 +23,12 @@ local function Usable(frame)
     return frame and not (frame.IsForbidden and frame:IsForbidden())
         and not (InCombatLockdown() and frame.IsProtected and frame:IsProtected())
 end
+-- Letting go of a frame (removal, a recycled frame) only drops our records and
+-- puts native alpha back (SetAlpha is allowed in combat, see CanSetAlpha):
+-- a locked frame must not keep a departed unit's state until combat ends.
+local function Releasable(frame)
+    return frame and not (frame.IsForbidden and frame:IsForbidden())
+end
 
 function A.NativeOpacity(state)
     local db = A.db
@@ -207,7 +213,7 @@ function A.RestorePlate(frame)
     -- (Not when another frame has taken over that plate's label since.)
     local mine = current and current.overlay and (current.overlay.owner == nil or current.overlay.owner == frame)
     if mine then current.overlay:Hide() end
-    if not Usable(frame) then return end
+    if not Releasable(frame) then return end
     ReleasePrime(frame)
     local state = states[frame]
     if not state then return end
@@ -224,7 +230,7 @@ function A.ReleasePlate(plate, unit)
     end
     for frame, pending in pairs(primed) do
         if pending.unit == unit then
-            if Usable(frame) then ReleasePrime(frame) end
+            if Releasable(frame) then ReleasePrime(frame) end
         end
     end
     local overlay = overlays[plate]

@@ -1406,6 +1406,28 @@ equal(vs.overlay.shown,false,'overlay hidden on recycling')
 vf.unit='nameplate1';units.nameplate1={id='99',name='Recycled enemy',enemy=true};CompactUnitFrame_UpdateName(vf)
 emit('NAME_PLATE_UNIT_ADDED','nameplate1');settle()
 equal(state(vf),nil,'recycled enemy stays native')
+-- A plate that leaves in combat on a locked (protected) frame: our records go
+-- at once and Blizzard's regions come back, so a recycled frame never keeps a
+-- departed unit's state or invisible bars until combat ends.
+do
+ local cp,cf=spawn('nameplate60',{id='60',name='Combat vendor',cursor='Buy',title='General Goods'})
+ settle()
+ check(state(cf)~=nil,'combat test plate rendered')
+ cf.protected=true;combat=true
+ emit('NAME_PLATE_UNIT_REMOVED','nameplate60');cf:OnUnitCleared()
+ equal(state(cf),nil,'combat removal on a locked frame drops our state')
+ equal(cf.HealthBarsContainer.alpha,1,'combat removal restores native bars')
+ equal(cf.name.alpha,1,'combat removal restores native name')
+ equal(cp.UnitFrame and A.RenderStates[cp.UnitFrame] or nil,nil,'nothing left on the departed plate')
+ -- The same frame recycled onto an enemy in combat keeps Blizzard's bars.
+ cf.unit='nameplate61';units.nameplate61={id='61',name='Combat enemy',enemy=true};plates.nameplate61=cp;units.nameplate60=nil;plates.nameplate60=nil
+ CompactUnitFrame_UpdateName(cf);emit('NAME_PLATE_UNIT_ADDED','nameplate61');settle()
+ equal(cf.HealthBarsContainer.alpha,1,'recycled onto an enemy in combat: bars visible')
+ equal(state(cf),nil,'recycled enemy in combat stays native')
+ combat=false;emit('PLAYER_REGEN_ENABLED');settle()
+ equal(state(cf),nil,'still native after combat')
+ emit('NAME_PLATE_UNIT_REMOVED','nameplate61');cf:OnUnitCleared();units.nameplate61=nil;plates.nameplate61=nil;cf.protected=nil
+end
 -- Crowd arrivals are bounded, and idle scenes do zero scan work.
 local before=updateCalls
 for i=101,200 do spawn('nameplate'..i,{id=tostring(i),name='Vendor '..i,cursor='Buy',title='General Goods'}) end
