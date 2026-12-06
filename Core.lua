@@ -699,8 +699,9 @@ events:SetScript("OnEvent", function(_, event, arg)
     elseif event == "QUEST_LOG_UPDATE" then ScheduleQuestRefresh()
     end
 end)
--- No OnUpdate or repeating ticker. Only events and bounded late-data retries
--- enqueue work; a settled scene performs no addon classification/tooltip scans.
+-- No OnUpdate. Only events and bounded late-data retries enqueue work; a
+-- settled scene performs no addon classification/tooltip scans. (Nearby-only
+-- levels and enemies run a 0.75 s range check while on: Players.lua.)
 -- Keep the last few blocked actions, so a report names the exact function.
 local blocked = CreateFrame("Frame")
 blocked:RegisterEvent("ADDON_ACTION_BLOCKED")

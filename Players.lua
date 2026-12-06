@@ -247,6 +247,8 @@ end
 -- crossed the range. Stops itself when the options or levels are off.
 local generation = 0
 local CHECK_INTERVAL = 0.75
+-- One callback per run (made when the run starts), not one per tick.
+local distanceTick, enemyTick
 local function CheckDistances(run)
     if run ~= generation then return end
     local db = A.db
@@ -261,7 +263,7 @@ local function CheckDistances(run)
             if near ~= state.levelNear and A.RequeueUnit then A.RequeueUnit(state.unit) end
         end
     end
-    C_Timer.After(CHECK_INTERVAL, function() CheckDistances(run) end)
+    C_Timer.After(CHECK_INTERVAL, distanceTick)
 end
 local enemyGeneration = 0
 local function CheckEnemyDistances(run)
@@ -276,7 +278,7 @@ local function CheckEnemyDistances(run)
             end
         end
     end
-    C_Timer.After(CHECK_INTERVAL, function() CheckEnemyDistances(run) end)
+    C_Timer.After(CHECK_INTERVAL, enemyTick)
 end
 function A.UpdateEnemyDistance()
     local db = A.db
@@ -284,7 +286,8 @@ function A.UpdateEnemyDistance()
     if db.enabled and db.enemyEnabled and db.enemyScope == "near" then
         if db.enemyRange == 15 and C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, RANGE_ITEM) end
         local run = enemyGeneration
-        C_Timer.After(CHECK_INTERVAL, function() CheckEnemyDistances(run) end)
+        enemyTick = function() CheckEnemyDistances(run) end
+        C_Timer.After(CHECK_INTERVAL, enemyTick)
     end
 end
 function A.UpdateLevelDistance()
@@ -298,7 +301,8 @@ function A.UpdateLevelDistance()
             pcall(C_Item.RequestLoadItemDataByID, RANGE_ITEM)
         end
         local run = generation
-        C_Timer.After(CHECK_INTERVAL, function() CheckDistances(run) end)
+        distanceTick = function() CheckDistances(run) end
+        C_Timer.After(CHECK_INTERVAL, distanceTick)
     end
 end
 
