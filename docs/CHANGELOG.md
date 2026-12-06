@@ -8,6 +8,16 @@ turn features off to get back to the plain 1.6.1 look.
 The notes at the end (settings, beta workaround, verification, A/B baseline)
 are from the 1.2-1.5 era and kept as history.
 
+## 1.25.6
+
+- A plate leaving in combat lets go at once: a recycled plate never shows
+  an enemy without its health bar until combat ends.
+- Threat finds every plate when turned on (past 40 plates too).
+- Closing the window or Settings page while it waits for a key ends the
+  wait.
+- The Resell line stays out of our hidden subtitle reader.
+- Less garbage per render; friend checks stay small in long sessions.
+
 ## 1.25.5
 
 - The settings window shows the real version (it said v1.23.0).
