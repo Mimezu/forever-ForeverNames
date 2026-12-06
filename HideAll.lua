@@ -46,6 +46,8 @@ local function Apply()
             local current = GetCVar(name)
             if current ~= nil and current ~= "0" and pcall(SetCVar, name, "0") then saved[name] = current end
         end
+        -- Stamped with its owner: values copied under another character's key are never put back there.
+        saved.owner = key
         all[key] = saved
     else
         local saved = all[key]
@@ -54,7 +56,7 @@ local function Apply()
         if not next(all) then A.db.hideAllSaved = nil end
         for name, value in pairs(saved) do
             -- Something you changed meanwhile wins.
-            if GetCVar(name) == "0" then pcall(SetCVar, name, value) end
+            if name ~= "owner" and (saved.owner == nil or saved.owner == key) and GetCVar(name) == "0" then pcall(SetCVar, name, value) end
         end
         -- Settings changed while hidden (enemy names, fade) apply now.
         A.ApplyCVars()

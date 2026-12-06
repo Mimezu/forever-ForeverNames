@@ -8,6 +8,15 @@ turn features off to get back to the plain 1.6.1 look.
 The notes at the end (settings, beta workaround, verification, A/B baseline)
 are from the 1.2-1.5 era and kept as history.
 
+## 1.26.1
+
+- The name settings Forever Names puts back (Blizzard names, friendly and
+  enemy plates) are kept per character, like fading since 1.5.6: a value
+  saved on one character is never put back on another. Each character takes
+  the old shared record once.
+- Fading and Hide all records carry their owner: one copied under another
+  character is never applied there.
+
 ## 1.26.0 Clean Forever
 
 - A second look for Forever Names' own windows, **Clean Forever** (All

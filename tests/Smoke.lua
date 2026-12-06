@@ -1235,7 +1235,20 @@ SlashCmdList.FOREVERNAMES('players off')
 cvars.nameplateShowFriends='0'
 SlashCmdList.FOREVERNAMES('players on')
 equal(cvars.nameplateShowFriends,'1','custom player names enable their required anchors')
-equal(A.db.previousCVars.nameplateShowFriends,'0','prior player-plates-off preference captured')
+equal(A.db.namesCVarCharacters.unknown.previous.nameplateShowFriends,'0','prior player-plates-off preference captured')
+-- Per character (the client saves these CVars per character): another character
+-- migrates once from the old shared record and keeps its own values.
+do
+ A.db.namesCVarsLegacy={nameplateShowFriends='0'}
+ units.player={id='2',name='Alt',player=true}
+ A.ApplyCVars()
+ local alt=A.db.namesCVarCharacters['Creature-0-1-1-1-2-abc']
+ check(alt and alt.migrated,'second character gets its own record')
+ equal(alt.previous.nameplateShowFriends,'0','its previous value comes from the old shared record once')
+ check(alt.previous~=A.db.namesCVarCharacters.unknown.previous,'records are not shared')
+ A.db.namesCVarCharacters['Creature-0-1-1-1-2-abc']=nil
+ units.player,A.db.namesCVarsLegacy=nil,nil
+end
 combat=true;SlashCmdList.FOREVERNAMES('players off')
 equal(cvars.nameplateShowFriends,'1','player plate CVar change deferred in combat')
 combat=false;emit('PLAYER_REGEN_ENABLED');settle()

@@ -77,10 +77,13 @@ local function CharacterState()
     if not ok or type(guid) ~= "string" or (issecretvalue and issecretvalue(guid)) then return nil end
     local db = A.db
     local state = db.fadeCharacters[guid]
-    if type(state) ~= "table" then
+    -- Stamped with its owner: a record copied under another character's key
+    -- is never applied there (it starts fresh instead).
+    if type(state) ~= "table" or (state.guid ~= nil and state.guid ~= guid) then
         state = {previous = {}, applied = {}}
         db.fadeCharacters[guid] = state
     end
+    state.guid = guid
     state.previous = type(state.previous) == "table" and state.previous or {}
     state.applied = type(state.applied) == "table" and state.applied or {}
     return state

@@ -486,12 +486,55 @@ local cvars = {nameplateShowFriendlyNpcs = "1", nameplateShowFriends = "1", name
     UnitNameFriendlyPlayerName = "0", UnitNameEnemyPlayerName = "0",
     UnitNameFriendlyPetName = "0", UnitNameFriendlyMinionName = "0", UnitNameFriendlyGuardianName = "0"}
 local cvarCheckQueued = false
+-- The client saves these CVars per character, so the values to put back are
+-- recorded per character too (as fading does since 1.5.6). Before 1.26.1 one
+-- account-wide record was shared: a value captured on one character was
+-- restored on another. The old record stays read-only; each character
+-- migrates from it once.
+local function NamesCVarRecord()
+    local ok, guid = pcall(UnitGUID, "player")
+    if not ok or type(guid) ~= "string" or (issecretvalue and issecretvalue(guid)) then guid = "unknown" end
+    if type(db.previousCVars) == "table" then
+        db.namesCVarsLegacy = db.namesCVarsLegacy or db.previousCVars
+        db.previousCVars = nil
+    end
+    db.namesCVarCharacters = type(db.namesCVarCharacters) == "table" and db.namesCVarCharacters or {}
+    local record = db.namesCVarCharacters[guid]
+    if type(record) ~= "table" then
+        record = {}
+        db.namesCVarCharacters[guid] = record
+    end
+    if type(record.previous) ~= "table" then record.previous = {} end
+    -- First visit since per-character records: a CVar still holding the value
+    -- the addon wrote under the old shared record is the addon's own. Its
+    -- previous value is the old record's, unless that was the addon's value
+    -- itself, then the game default.
+    if not record.migrated then
+        record.migrated = true
+        local legacy = db.namesCVarsLegacy
+        if type(legacy) == "table" then
+            local getter = (C_CVar and C_CVar.GetCVarDefault) or GetCVarDefault
+            for name, value in pairs(cvars) do
+                local current = GetCVar(name)
+                if legacy[name] ~= nil and record.previous[name] == nil and current == value then
+                    local original = legacy[name]
+                    if original == value and getter then
+                        local okDefault, default = pcall(getter, name)
+                        original = okDefault and default or nil
+                    end
+                    if original ~= nil and original ~= current then record.previous[name] = original end
+                end
+            end
+        end
+    end
+    return record.previous
+end
 function A.ApplyCVars()
     if InCombatLockdown() then A.pendingCVars = true; return end
     A.pendingCVars = nil
     -- Everything hidden (HideAll.lua): it puts your values back, then calls this.
     if A.AllNamesHidden and A.AllNamesHidden() then return end
-    db.previousCVars = db.previousCVars or {}
+    local previousCVars = NamesCVarRecord()
     for name, value in pairs(cvars) do
         local current = GetCVar(name)
         local manage
@@ -508,12 +551,12 @@ function A.ApplyCVars()
         elseif name == "UnitNameHostleNPC" then manage = db.hideNativeHostileNames
         else manage = db.hideNativeNames end
         if db.enabled and manage then
-            if db.previousCVars[name] == nil then db.previousCVars[name] = current end
+            if previousCVars[name] == nil then previousCVars[name] = current end
             if current ~= nil and current ~= value then SetCVar(name, value) end
-        elseif db.previousCVars[name] ~= nil then
+        elseif previousCVars[name] ~= nil then
             -- Do not overwrite a setting the player changed separately.
-            if current == value then SetCVar(name, db.previousCVars[name]) end
-            db.previousCVars[name] = nil
+            if current == value then SetCVar(name, previousCVars[name]) end
+            previousCVars[name] = nil
         end
     end
     -- You chose to show enemy names (key or checkbox): enemy players' names
