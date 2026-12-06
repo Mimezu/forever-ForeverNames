@@ -2024,7 +2024,10 @@ do
  local page=A.db.optionsPage
  equal(A.defaults.optionsLayout,nil,'no layout setting')
  equal(A.SetOptionsLayout,nil,'no layout switch')
- A.CreateOptions()
+ UISpecialFrames={}
+ A.CreateOptions();A.CreateOptions()
+ equal(#UISpecialFrames,1,'Esc closes the window; listed once after a rebuild')
+ UISpecialFrames=nil
  local window=A.options
  equal(window,ForeverNamesOptions,'the window keeps its frame name')
  equal(ForeverNamesOptionsB,nil,'no second window')

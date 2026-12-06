@@ -957,7 +957,12 @@ local function BuildWindow()
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
     frame:EnableMouse(true)
-    if UISpecialFrames then table.insert(UISpecialFrames, frameName) end
+    -- Esc closes it; listed once even when the window is rebuilt.
+    if UISpecialFrames then
+        local listed = false
+        for _, name in ipairs(UISpecialFrames) do if name == frameName then listed = true end end
+        if not listed then table.insert(UISpecialFrames, frameName) end
+    end
     local heading = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     heading:SetText("Forever Names")
     if skin then skin.Frame(frame, heading)

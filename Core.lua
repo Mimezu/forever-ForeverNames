@@ -603,7 +603,7 @@ events:SetScript("OnEvent", function(_, event, arg)
         end
         for _, plate in pairs(C_NamePlate.GetNamePlates()) do
             if not (plate.IsForbidden and plate:IsForbidden()) then
-                local unit = plate.unitToken or plate.namePlateUnitToken
+                local unit = plate.unitToken or plate.namePlateUnitToken or (plate.UnitFrame and plate.UnitFrame.unit)
                 if IsWorldPlateToken(unit) then TrackPlate(unit, true) end
             end
         end
@@ -635,6 +635,9 @@ events:SetScript("OnEvent", function(_, event, arg)
         if A.perf then A.perf.removed = A.perf.removed + 1 end
         local old = active[arg]
         active[arg] = nil
+        -- Companion Journal entries held for this token (set again on each render).
+        if A.ForgetPlayerUnit then A.ForgetPlayerUnit(arg) end
+        if A.ForgetNPCUnit then A.ForgetNPCUnit(arg) end
         local plate = old and old.plate
         if A.HideQuestMark then A.HideQuestMark(plate) end
         if plate and not (plate.IsForbidden and plate:IsForbidden()) then

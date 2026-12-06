@@ -35,6 +35,7 @@ end
 
 -- NPC plates: their People entry (if any), its icon list, and display name.
 local currentNPC = {}
+function A.ForgetNPCUnit(unit) currentNPC[unit] = nil end
 function A.NPCPerson(unit, record)
     local people = A.People()
     if not people or not people.Active() then currentNPC[unit] = nil; return nil end

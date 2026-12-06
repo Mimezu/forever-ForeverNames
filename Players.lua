@@ -22,6 +22,10 @@ local function ClassColor(unit, color)
 end
 
 local currentPerson, currentStranger, currentTitle = {}, {}, {}
+-- A plate left: let go of its People entry (each render sets these again).
+function A.ForgetPlayerUnit(unit)
+    currentPerson[unit], currentStranger[unit], currentTitle[unit] = nil, nil, nil
+end
 
 -- Known: in your People list, or (each optional) group, guild, friends.
 function A.IsKnownPlayer(unit, person)
