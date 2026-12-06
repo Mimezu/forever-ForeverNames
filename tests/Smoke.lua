@@ -514,6 +514,26 @@ do
  p4.party,p4.guildmate=nil,nil
  UnitInParty,UnitInRaid,UnitIsInMyGuild,C_FriendList,C_BattleNet=nil,nil,nil,nil,nil
 end
+-- Friend answers are cached per GUID, and the cache stays small in a long session.
+do
+ local asked=0
+ C_FriendList={IsFriend=function(guid) asked=asked+1;return guid=='Player-friend' end}
+ C_BattleNet={GetAccountInfoByGUID=function() return nil end}
+ equal(A.IsFriendGUID('Player-friend'),true,'a friend is a friend')
+ equal(A.IsFriendGUID('Player-friend'),true,'asked again')
+ equal(asked,1,'the answer is cached')
+ local friends=0
+ for i=1,2000 do if A.IsFriendGUID('Player-stranger-'..i) then friends=friends+1 end end
+ equal(friends,0,'strangers are no friends')
+ equal(asked,2001,'one question per stranger')
+ local again=asked
+ equal(A.IsFriendGUID('Player-stranger-2000'),false,'recent stranger: still known')
+ equal(asked,again,'recent answers stay cached')
+ A.IsFriendGUID('Player-stranger-1')
+ equal(asked,again+1,'an old answer was let go (the cache is bounded)')
+ equal(A.IsFriendGUID('Player-friend'),true,'a friend asked again after the cache started over')
+ C_FriendList,C_BattleNet=nil,nil
+end
 -- Immersion: unknown players as strangers or unlabeled; a key hides all labels.
 do
  function UnitRace(u) return units[u] and 'Night Elf' end

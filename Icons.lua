@@ -90,12 +90,17 @@ function A.PickIconColor(key, anchor)
 end
 
 -- Friend lookups need a GUID; cache them until the friend lists change.
+-- Every player met is remembered (mostly "not a friend"): past CACHE_MAX
+-- answers a cache starts over, so a long session in cities stays small.
+local CACHE_MAX = 500
 local friendCache, bnetCache = {}, {}
+local friendCount, bnetCount = 0, 0
 local function Friend(guid)
     local known = friendCache[guid]
     if known == nil then
         known = C_FriendList and C_FriendList.IsFriend and Read(C_FriendList.IsFriend, guid) == true or false
-        friendCache[guid] = known
+        if friendCount >= CACHE_MAX then friendCache, friendCount = {}, 0 end
+        friendCache[guid], friendCount = known, friendCount + 1
     end
     return known
 end
@@ -103,7 +108,8 @@ local function BattleNet(guid)
     local known = bnetCache[guid]
     if known == nil then
         known = C_BattleNet and C_BattleNet.GetAccountInfoByGUID and Read(C_BattleNet.GetAccountInfoByGUID, guid) ~= nil or false
-        bnetCache[guid] = known
+        if bnetCount >= CACHE_MAX then bnetCache, bnetCount = {}, 0 end
+        bnetCache[guid], bnetCount = known, bnetCount + 1
     end
     return known
 end
@@ -179,6 +185,16 @@ function A.LayoutIcons(pool, count, name, nameHeight, level, levelSide, levelGap
 end
 
 local ICON_SIDES = {"left", "right", "above"}
+-- Whether an atlas exists does not change in a session: ask once per atlas.
+local atlasKnown = {}
+local function HasAtlas(atlas)
+    local known = atlasKnown[atlas]
+    if known == nil then
+        known = (C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas)) and true or false
+        atlasKnown[atlas] = known
+    end
+    return known
+end
 -- Shows `icons` on a plate overlay; textures are created on first use.
 function A.ApplyPlateIcons(state, icons, nameHeight)
     local overlay = state.overlay
@@ -200,7 +216,7 @@ function A.ApplyPlateIcons(state, icons, nameHeight)
             if key == "faction" then
                 local atlas = icons.factionAtlas
                 local tint = icons.factionTint
-                local hasAtlas = C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas)
+                local hasAtlas = atlas ~= nil and HasAtlas(atlas)
                 if tint and hasAtlas and texture.AddMaskTexture and overlay.CreateMaskTexture then
                     -- Flat: a solid class color cut to the emblem's outline.
                     if not mask then
@@ -303,16 +319,16 @@ end
 local events = CreateFrame("Frame")
 local pending = false
 events:SetScript("OnEvent", function(_, event, index)
-    if event == "FRIENDLIST_UPDATE" then friendCache = {} end
+    if event == "FRIENDLIST_UPDATE" then friendCache, friendCount = {}, 0 end
     if event == "BN_FRIEND_INFO_CHANGED" then
         -- A friend's game presence arrives a moment after they log in: forget
         -- a "not a friend" answer given for their character before it did.
         -- Other presence changes (zones, status) refresh nothing.
         local guid = FriendGUID(index)
         if index ~= nil and not (guid and bnetCache[guid] == false) then return end
-        if guid then bnetCache[guid] = nil else bnetCache = {} end
+        if guid then bnetCache[guid] = nil else bnetCache, bnetCount = {}, 0 end
     elseif event:match("^BN_") then
-        bnetCache = {}
+        bnetCache, bnetCount = {}, 0
     end
     if pending then return end
     pending = true

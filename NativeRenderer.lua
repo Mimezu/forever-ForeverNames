@@ -62,19 +62,19 @@ function A.NativeOpacity(state)
     end
 end
 
+local function ValidSize(row, field)
+    local value = type(row) == "table" and row[field]
+    if type(value) == "number" and value == value and value > 0 then
+        return math.max(8, math.min(40, value))
+    end
+end
 function A.GetTextSizes(key)
     local sizes = A.db and A.db.textSizes
     local general = type(sizes) == "table" and sizes.general
     local specific = type(sizes) == "table" and sizes[key]
-    local function Valid(row, field)
-        local value = type(row) == "table" and row[field]
-        if type(value) == "number" and value == value and value > 0 then
-            return math.max(8, math.min(40, value))
-        end
-    end
     local native = NamePlateSetupOptions and NamePlateSetupOptions.healthBarFontHeight or 14
-    local name = Valid(specific, "name") or Valid(general, "name") or native
-    local subtitle = Valid(specific, "subtitle") or Valid(general, "subtitle") or name * 0.8
+    local name = ValidSize(specific, "name") or ValidSize(general, "name") or native
+    local subtitle = ValidSize(specific, "subtitle") or ValidSize(general, "subtitle") or name * 0.8
     return name, subtitle
 end
 
@@ -168,9 +168,13 @@ local function Style(state)
         local side = enemy and db.enemyLevelSide or db.playerLevelSide
         local size = A.LevelTextSize(titleHeight, enemy)
         local value = level:GetText() or ""
-        local key = size .. ":" .. tostring(db.playerLevelStyle) .. ":" .. tostring(side) .. ":" .. #value
-        if style.levelFont ~= font or style.levelKey ~= key or style.levelSmooth ~= smooth then
-            style.levelFont, style.levelKey, style.levelSmooth = font, key, smooth
+        -- Size, badge style, side and digit count: compared one by one, no
+        -- key string built on every render.
+        local badgeStyle, digits = db.playerLevelStyle, #value
+        if style.levelFont ~= font or style.levelSize ~= size or style.levelBadgeStyle ~= badgeStyle
+            or style.levelSide ~= side or style.levelDigits ~= digits or style.levelSmooth ~= smooth then
+            style.levelFont, style.levelSize, style.levelBadgeStyle, style.levelSide, style.levelDigits, style.levelSmooth =
+                font, size, badgeStyle, side, digits, smooth
             if font then level:SetFontObject(font) end
             level:SetTextHeight(size)
             style.lr = nil -- a new font object resets the color; reapply below

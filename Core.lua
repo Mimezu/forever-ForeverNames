@@ -139,7 +139,9 @@ local function LineField(line, key)
     if not line then return nil end
     if line[key] ~= nil and Public(line[key]) then return line[key] end
     -- Some client versions retain tooltip fields in the argument array.
-    for _, arg in ipairs(line.args or {}) do
+    local args = line.args
+    if not args then return nil end
+    for _, arg in ipairs(args) do
         if Public(arg.field) and arg.field == key then
             local value = arg.stringVal or arg.intVal or arg.floatVal
             if Public(value) then return value end
@@ -149,8 +151,8 @@ end
 local function IsLevelLine(line)
     if not line then return false end
     local kind = LineField(line, "type")
-    local types = Enum and Enum.TooltipDataLineType or {}
-    if kind ~= nil and (kind == types.UnitLevel or kind == types.UnitType) then return true end
+    local types = Enum and Enum.TooltipDataLineType
+    if kind ~= nil and types and (kind == types.UnitLevel or kind == types.UnitType) then return true end
     -- Forever can return ordinary (type 0) lines for level and subtitle.
     local text = Clean(LineField(line, "leftText"))
     local level = LEVEL or "Level"
